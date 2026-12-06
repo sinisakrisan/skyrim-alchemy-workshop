@@ -9,24 +9,29 @@ A standalone, browser-based Skyrim alchemy inventory workshop.
 The Workshop answers a practical question: **what can I brew with what I still have in my inventory?**
 
 - Complete ingredient list covering base game, DLC, Fishing, Rare Curios, Saints & Seducers, and other Anniversary Edition content.
-- Alphabetical ingredient inventory with source badges.
-- Search by ingredient name or effect.
-- Filter ingredients by game/source category.
-- Live recipe calculation using two- and three-ingredient combinations.
-- Potion, poison, and remove-side-effects recipe filters.
-- Brew a chosen quantity without refreshing the page.
-- Automatic ingredient deduction and recipe recalculation.
-- One-step undo for the most recent brew.
-- Persistent quantities saved in the browser.
-- Plain-language tooltips for every alchemy effect.
-- Custom reset confirmation modal.
+- Alphabetical ingredient bag with source badges, +/− steppers, an "Only mine" view and a clear-bag confirmation.
+- Search by ingredient name or effect, and filter ingredients by game/source category.
+- **My alchemist:** Alchemy skill, Alchemist perk rank, Physician, Benefactor, Poisoner, Purity and Fortify Alchemy gear.
+- **What can I brew:** every useful two- and three-ingredient potion and poison in your bag, with each effect's strength and duration, the gold value, how many you can brew and the limiting ingredient. Filter by potion/poison, side effects, ingredient count or effect, and sort by value, batches or number of effects.
+- **Brew what I need:** pick up to three effects to see which ingredients carry them and the best combinations, with recipes you can brew right now first.
+- Brew a chosen quantity; ingredients are deducted and recipes recalculated live, with one-step undo.
+- Persistent bag, settings and view saved in the browser.
+- Plain-language tooltips for every alchemy effect and a "How to use" guide.
 - Responsive static site hosted on GitHub Pages.
 
 ## Deliberate scope
 
-The Workshop is focused on ingredients and usable combinations. It intentionally does not include save-file import, alchemy-level calculations, potion pricing, profit optimization, accounts, or a backend.
+The Workshop is made for console players, so the bag is kept up to date by hand. It intentionally does not include save-file import, accounts, or a backend.
 
-The initial inventory is seeded with sample quantities so the recipe interface can be previewed. A later release can start all quantities at zero for normal use.
+## Data
+
+Ingredient effects live in `ingredient-data-*.js`. Effect strengths (base cost, magnitude, duration and the per-ingredient exceptions) are in `alchemy-effects.js`, generated from the [UESP wiki](https://en.uesp.net/wiki/Skyrim:Alchemy_Effects) by:
+
+```sh
+node tools/build-alchemy-data.mjs
+```
+
+Strength and value use the game formulas documented on UESP; numbers can differ from the game by 1 because of rounding. Mods that change alchemy (CACO, Requiem and similar) aren't accounted for.
 
 ## Run locally
 

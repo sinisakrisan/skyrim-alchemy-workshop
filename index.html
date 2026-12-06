@@ -3,41 +3,85 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Skyrim alchemy calculator and inventory workshop. Find recipes from the ingredients you have and update your bag live as you brew." />
+    <meta name="description" content="Skyrim alchemy calculator for console players. Find potion and poison recipes from the ingredients you have, with strength and value from your Alchemy skill and perks." />
     <link rel="canonical" href="https://sinisakrisan.github.io/skyrim-alchemy-workshop/" />
     <meta property="og:title" content="Skyrim Alchemy Workshop" />
-    <meta property="og:description" content="Find Skyrim potion and poison recipes from your current ingredients, then deduct them live as you brew." />
+    <meta property="og:description" content="Find Skyrim potion and poison recipes from your current ingredients, with strength and value from your skill and perks, then deduct them live as you brew." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://sinisakrisan.github.io/skyrim-alchemy-workshop/" />
     <title>Skyrim Alchemy Workshop</title>
-    <link rel="stylesheet" href="styles.css" />
+    <script>
+      // Apply the saved theme before first paint so the page never flashes the default colours.
+      try {
+        const theme = localStorage.getItem('skyrim-alchemy-workshop-theme');
+        if (['toxic', 'nordic', 'apothecary'].includes(theme)) document.documentElement.dataset.theme = theme;
+      } catch { /* Storage blocked: keep the default theme. */ }
+    </script>
+    <link rel="stylesheet" href="styles.css?v=14" />
   </head>
   <body>
     <main class="shell">
       <header class="hero">
-        <p class="eyebrow">A practical alchemist's workbench</p>
-        <h1>Skyrim Alchemy Workshop</h1>
-        <p class="intro">A Skyrim alchemy calculator for discovering potion and poison recipes from the ingredients you actually have.</p>
+        <div class="hero-title">
+          <h1>Skyrim Alchemy Workshop</h1>
+          <p class="eyebrow">Potion &amp; poison recipes from the ingredients you have</p>
+        </div>
+        <nav class="hero-actions" aria-label="Views">
+          <div class="tabs" role="tablist">
+            <button class="tab" type="button" role="tab" id="tab-brew" aria-controls="pane-brew" aria-selected="true">What can I brew</button>
+            <button class="tab" type="button" role="tab" id="tab-find" aria-controls="pane-find" aria-selected="false">Brew what I need</button>
+          </div>
+          <select class="recipe-size-filter theme-select" id="theme-select" aria-label="Theme">
+            <option value="toxic">Toxic</option>
+            <option value="nordic">Nordic</option>
+            <option value="apothecary">Apothecary</option>
+          </select>
+          <button class="button button-secondary" id="help-open" type="button">How to use</button>
+        </nav>
       </header>
 
-      <section class="toolbar" aria-label="Inventory controls">
-        <div>
-          <h2>Your inventory</h2>
-          <p class="muted">Adjust quantities manually. Changes are saved in this browser.</p>
+      <details class="panel alchemist" id="alchemist">
+        <summary><h2>My alchemist</h2> <span class="muted" id="alchemist-summary"></span></summary>
+        <div class="alchemist-grid">
+          <label class="setting setting-skill">Alchemy skill
+            <input type="range" id="set-skill" min="15" max="100" step="1" />
+            <output id="set-skill-value" for="set-skill"></output>
+          </label>
+          <label class="setting">Alchemist perk
+            <select id="set-alchemist">
+              <option value="0">none</option>
+              <option value="1">1/5 (+20%)</option>
+              <option value="2">2/5 (+40%)</option>
+              <option value="3">3/5 (+60%)</option>
+              <option value="4">4/5 (+80%)</option>
+              <option value="5">5/5 (+100%)</option>
+            </select>
+          </label>
+          <label class="setting check" title="Restore Health, Magicka and Stamina are 25% stronger"><input type="checkbox" id="set-physician" /> Physician</label>
+          <label class="setting check" title="Beneficial effects in potions are 25% stronger"><input type="checkbox" id="set-benefactor" /> Benefactor</label>
+          <label class="setting check" title="Harmful effects in poisons are 25% stronger"><input type="checkbox" id="set-poisoner" /> Poisoner</label>
+          <label class="setting check" title="Potions have no harmful effects and poisons no beneficial ones"><input type="checkbox" id="set-purity" /> Purity</label>
+          <label class="setting">Fortify Alchemy
+            <span class="suffix-input"><input type="number" id="set-fortify" min="0" max="500" step="1" inputmode="numeric" />%</span>
+          </label>
         </div>
-      </section>
+        <p class="muted alchemist-note">Fortify Alchemy is the total from your worn gear and active potions or blessings.</p>
+      </details>
 
       <section class="workbench">
         <aside class="panel inventory-panel">
           <div class="panel-heading">
             <div>
-              <h2>Ingredients</h2>
-              <p class="muted" id="inventory-summary">0 ingredients available</p>
+              <h2>Ingredient bag</h2>
+              <p class="muted" id="inventory-summary"></p>
             </div>
-            <button class="button button-danger" id="reset-inventory" type="button">Reset inventory</button>
+            <div class="heading-actions">
+              <button class="button button-secondary" id="undo-brew" type="button" disabled title="Put back the ingredients of your last brew">Undo brew</button>
+              <button class="button button-danger" id="reset-inventory" type="button">Clear bag</button>
+            </div>
           </div>
           <div class="inventory-filters">
-            <input class="inventory-search" id="ingredient-search" type="search" placeholder="Search by ingredient or effect" autocomplete="off" />
+            <input class="inventory-search" id="ingredient-search" type="search" placeholder="Name or effect…" autocomplete="off" />
             <select class="source-filter" id="source-filter" aria-label="Filter ingredients by source">
               <option value="all">All sources</option>
               <option value="S">Base game</option>
@@ -50,44 +94,108 @@
               <option value="AE">Other AE</option>
             </select>
           </div>
+          <div class="recipe-filters">
+            <button class="filter-button" type="button" id="toggle-owned" aria-pressed="false">Only mine</button>
+          </div>
           <div class="ingredient-list" id="ingredient-list"></div>
         </aside>
 
-        <section class="panel recipes-panel" aria-live="polite">
+        <section class="panel recipes-panel" id="pane-brew" role="tabpanel" aria-labelledby="tab-brew" aria-live="polite">
           <div class="panel-heading">
             <div>
-              <h2>What can I brew?</h2>
-              <p class="muted" id="recipe-summary">Add ingredients to see recipes.</p>
+              <h2>What you can brew</h2>
+              <p class="muted" id="recipe-summary"></p>
             </div>
-            <button class="button button-secondary" id="undo-brew" type="button" disabled>Undo</button>
           </div>
           <div class="recipe-filters" role="group" aria-label="Recipe filters">
             <button class="filter-button active" type="button" data-recipe-kind="all">All</button>
             <button class="filter-button" type="button" data-recipe-kind="potion">Potions</button>
             <button class="filter-button" type="button" data-recipe-kind="poison">Poisons</button>
-            <button class="filter-button side-effect-toggle" type="button" id="toggle-side-effects" aria-pressed="false">Remove side effects</button>
+            <button class="filter-button" type="button" id="toggle-side-effects" aria-pressed="false" title="Hide potions with a harmful effect and poisons with a beneficial one">No side effects</button>
+            <select class="recipe-size-filter" id="recipe-size" aria-label="Filter recipes by ingredient count">
+              <option value="">Any ingredient count</option>
+              <option value="2">2 ingredients</option>
+              <option value="3">3 ingredients</option>
+            </select>
           </div>
+          <div class="recipe-filters">
+            <input class="inventory-search recipe-search" id="recipe-search" type="search" placeholder="Filter by effect…" autocomplete="off" />
+            <select class="recipe-size-filter" id="recipe-sort" aria-label="Sort recipes">
+              <option value="value">Most valuable first</option>
+              <option value="count">Most batches first</option>
+              <option value="effects">Most effects first</option>
+            </select>
+          </div>
+          <p class="recipe-legend">
+            <span class="ingredient-chip is-limiting" aria-hidden="true">Wheat <span class="ingredient-stock">1 in bag</span></span>
+            <span><strong>Limiting ingredient</strong>: you have the fewest of it, so it decides how many you can brew. Add more of it to brew more.</span>
+          </p>
           <div class="recalc-banner" id="recalc-banner" hidden><span class="spinner" aria-hidden="true"></span>Recalculating recipes…</div>
           <div class="recipe-list" id="recipe-list"></div>
+          <nav class="recipe-pagination" id="recipe-pagination" aria-label="Recipe pages" hidden></nav>
+        </section>
+
+        <section class="panel recipes-panel" id="pane-find" role="tabpanel" aria-labelledby="tab-find" aria-live="polite" hidden>
+          <div class="panel-heading">
+            <div>
+              <h2>What do you need</h2>
+              <p class="muted" id="find-summary">Pick up to three effects the potion should have.</p>
+            </div>
+          </div>
+          <div class="recipe-filters">
+            <select class="recipe-size-filter effect-picker" id="effect-picker" aria-label="Add an effect"></select>
+            <div class="wanted" id="wanted"></div>
+          </div>
+          <div class="recipe-filters">
+            <button class="filter-button" type="button" id="toggle-only-mine" aria-pressed="false">Only my ingredients</button>
+            <button class="filter-button" type="button" id="toggle-clean" aria-pressed="true" title="Hide recipes where an effect you didn't pick is the strongest one">No stronger extra effects</button>
+          </div>
+          <div class="holders" id="holders"></div>
+          <div class="recipe-list" id="find-list"></div>
+          <nav class="recipe-pagination" id="find-pagination" aria-label="Recipe pages" hidden></nav>
         </section>
       </section>
 
       <footer class="footer">
-        <span>Unofficial fan-made tool. No save-file import, alchemy-level calculations, or price optimization.</span>
+        <span>Strength and value follow the game's formulas with your skill and perks. Each potion uses one of each ingredient; an effect takes its strength from the ingredient where it is strongest, and the strongest effect decides whether you get a potion or a poison. Effect data from <a href="https://en.uesp.net/wiki/Skyrim:Alchemy_Effects" target="_blank" rel="noopener">UESP</a>. Unofficial fan-made tool.</span>
         <span id="status-message" role="status"></span>
       </footer>
     </main>
+
+    <dialog class="help-dialog" id="help" aria-labelledby="help-title">
+      <div class="help-head">
+        <h2 id="help-title">How to use</h2>
+        <button class="button button-secondary" id="help-close" type="button">Close</button>
+      </div>
+      <p>A Skyrim alchemy calculator made for console players: you keep your bag up to date by hand, and it shows what you can brew and how strong and valuable each potion is.</p>
+      <h3>1. Fill your bag</h3>
+      <p>Find each ingredient you carry and set its count with <b>+</b> and <b>−</b>, or type the number. <b>Only mine</b> hides everything you don't have. Your bag is saved in this browser.</p>
+      <h3>2. Set up your alchemist</h3>
+      <p>Open <b>My alchemist</b> and set your Alchemy skill, Alchemist perk rank, Physician, Benefactor, Poisoner and Purity. Add <b>Fortify Alchemy</b> if you wear alchemy gear or drank a Fortify Alchemy potion; enter the total percent. Strength and value update right away.</p>
+      <h3>3. What can I brew</h3>
+      <p>Every potion and poison your bag can make, most valuable first. Each card shows what goes in the cauldron (one of each per potion), the strength of every effect, how many you can brew, and the <b>limiting ingredient</b> outlined in amber, the one you'll run out of first. Pick how many to brew and press <b>Brew</b> to take the ingredients out of your bag; <b>Undo</b> puts them back.</p>
+      <h3>4. Brew what I need</h3>
+      <p>Pick up to three effects. You'll see which ingredients carry each one and the best combinations, with recipes you can brew right now first. Ingredients you don't have are dimmed. <b>No stronger extra effects</b> hides recipes where an effect you didn't ask for is the strongest one, since that effect would name the potion and could turn it into a poison.</p>
+      <h3>Good to know</h3>
+      <ul>
+        <li>The strongest effect decides whether you get a potion or a poison. A harmful effect in a potion (or a beneficial one in a poison) is a side effect. Purity removes those.</li>
+        <li>Numbers can differ from the game by 1 because of rounding.</li>
+        <li>Mods that change alchemy (CACO, Requiem and similar) aren't accounted for.</li>
+      </ul>
+    </dialog>
+
     <script src="ingredient-data-global.js?v=1"></script>
     <script src="ingredient-data-source.js?v=1"></script>
-    <script src="app.js?v=6" defer></script>
+    <script src="alchemy-effects.js?v=1"></script>
+    <script src="app.js?v=14" defer></script>
     <div class="modal-backdrop" id="reset-modal" hidden>
       <section class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="reset-title" aria-describedby="reset-description">
         <p class="modal-kicker">Destructive action</p>
-        <h2 id="reset-title">Reset inventory?</h2>
-        <p id="reset-description">This will reset all quantities, clear your search and source filter, and remove the undo state.</p>
+        <h2 id="reset-title">Clear your bag?</h2>
+        <p id="reset-description">This sets every ingredient count to 0, clears your search and source filter, and removes the undo state. Your alchemist settings are kept.</p>
         <div class="modal-actions">
           <button class="button button-secondary" id="cancel-reset" type="button">Cancel</button>
-          <button class="button button-danger" id="confirm-reset" type="button">Yes, reset inventory</button>
+          <button class="button button-danger" id="confirm-reset" type="button">Yes, clear bag</button>
         </div>
       </section>
     </div>

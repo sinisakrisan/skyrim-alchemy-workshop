@@ -1,83 +1,373 @@
-:root {
+/* ==========================================================================
+   Design tokens
+   Every colour, shadow, radius and font the interface uses comes from these.
+   A theme is a set of values for them on <html data-theme="…">.
+   ========================================================================== */
+
+/* Toxic (default): dark swamp green with an amber accent. */
+:root,
+:root[data-theme="toxic"] {
   color-scheme: dark;
-  --bg: #111713;
-  --panel: #1b241d;
-  --panel-soft: #222d24;
-  --border: #3b4b3d;
-  --text: #edf2e7;
-  --muted: #aeb9aa;
-  --accent: #c2e48b;
-  --accent-ink: #17200f;
-  --danger: #e99e8e;
-  --toxic: #ff5364;
-  --toxic-bg: #521d25;
-  --beneficial: #b7e87d;
-  --beneficial-bg: #29451f;
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+
+  /* Surfaces, back to front */
+  --bg: #0e1310;               /* page */
+  --panel: #131a15;            /* panels and the tab bar */
+  --panel-hover: #161e18;      /* hovered rows inside a panel */
+  --raised: #1b241d;           /* modals, stepper buttons, hovered secondary buttons */
+  --inset: #0e1310;            /* inputs, chips, the effect table */
+  --card: #1c2620;             /* recipe cards */
+  --card-border: #3a4b3e;
+  --card-border-hover: #4a5f4e;
+
+  /* Lines */
+  --border: #243027;
+  --border-strong: #314034;
+
+  /* Text */
+  --text: #e6ece2;
+  --muted: #8d9a8c;
+
+  /* Accent: primary buttons, selection, limiting ingredient */
+  --accent: #d9a441;
+  --accent-ink: #1a1405;       /* text on the accent */
+  --accent-soft: #d9a44122;    /* tinted backgrounds */
+
+  /* Effect types */
+  --beneficial: #8fd18a;
+  --beneficial-bg: #8fd18a1a;
+  --harmful: #f0707c;
+  --harmful-bg: #f0707c1a;
+  --harmful-line: #f0707c55;   /* outline of the Clear bag button */
+  --harmful-ink: #26090e;      /* text on a solid harmful button */
+
+  /* Overlays and depth */
+  --overlay-hover: #ffffff14;
+  --spinner-track: #ffffff22;
+  --backdrop: #050806cc;
+  --shadow-card: 0 1px 0 #00000040;
+  --shadow-modal: 0 16px 48px #000a;
+
+  /* Shape */
+  --radius-sm: 3px;
+  --radius: 6px;
+  --radius-lg: 8px;
+  --strip: 3px;                /* potion/poison colour strip on cards */
+
+  /* Type */
+  --font-body: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-body);  /* title and recipe names */
+  --font-label: var(--font-body);    /* small uppercase section labels */
+  --font-size: 14px;
+  --display-transform: none;
+  --display-tracking: -.01em;
 }
 
+/* Nordic: Skyrim's own tones. Night slate and bone text, brass like the
+   Dragonborn's trim, frost for beneficial and ember for harmful effects,
+   carved serif titles and sharper corners. */
+:root[data-theme="nordic"] {
+  color-scheme: dark;
+  --bg: #0f1113;
+  --panel: #16191c;
+  --panel-hover: #1c2024;
+  --raised: #22272c;
+  --inset: #0b0d0f;
+  --card: #1b1f23;
+  --card-border: #3a4047;
+  --card-border-hover: #5a626c;
+  --border: #282d33;
+  --border-strong: #3a4047;
+  --text: #e8e2d2;
+  --muted: #9a9486;
+  --accent: #c9a25c;
+  --accent-ink: #18120a;
+  --accent-soft: #c9a25c22;
+  --beneficial: #8fbfd8;
+  --beneficial-bg: #8fbfd81c;
+  --harmful: #d9725c;
+  --harmful-bg: #d9725c1c;
+  --harmful-line: #d9725c59;
+  --harmful-ink: #1e0b06;
+  --overlay-hover: #ffffff12;
+  --spinner-track: #ffffff1f;
+  --backdrop: #060708d9;
+  --shadow-card: 0 1px 0 #00000059, inset 0 1px 0 #ffffff08;
+  --shadow-modal: 0 18px 50px #000c;
+  --radius-sm: 2px;
+  --radius: 3px;
+  --radius-lg: 4px;
+  --strip: 3px;
+  --font-display: "Trajan Pro", "Cinzel", "Optima", Georgia, "Times New Roman", serif;
+  --font-label: "Trajan Pro", "Cinzel", "Optima", Georgia, "Times New Roman", serif;
+  --display-transform: uppercase;
+  --display-tracking: .06em;
+}
+
+/* Apothecary: a light alchemist's notebook. Parchment paper, iron-gall ink,
+   herb green and blood red effects, and a gold-leaf accent kept clear of the red. */
+:root[data-theme="apothecary"] {
+  color-scheme: light;
+  --bg: #ece2cc;
+  --panel: #f6efdf;
+  --panel-hover: #efe5cf;
+  --raised: #fbf6ea;
+  --inset: #fffaf0;
+  --card: #fffbf3;
+  --card-border: #c4ae86;
+  --card-border-hover: #a88f68;
+  --border: #ddd0b4;
+  --border-strong: #b9a47c;
+  --text: #120e09;
+  --muted: #4a3d2e;
+  --accent: #6b470c;
+  --accent-ink: #fffaf0;
+  --accent-soft: #6b470c1c;
+  --beneficial: #1a4d26;
+  --beneficial-bg: #1a4d261a;
+  --harmful: #8a1d17;
+  --harmful-bg: #8a1d1714;
+  --harmful-line: #8a1d1766;
+  --harmful-ink: #fff6ea;
+  --overlay-hover: #00000010;
+  --spinner-track: #00000022;
+  --backdrop: #2a201899;
+  --shadow-card: 0 1px 2px #5a40201f;
+  --shadow-modal: 0 16px 48px #3a2a1840;
+  --radius-sm: 3px;
+  --radius: 5px;
+  --radius-lg: 8px;
+  --strip: 3px;
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-label: var(--font-body);
+  --display-transform: none;
+  --display-tracking: 0;
+}
+
+:root { font-size: var(--font-size); }
+
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); }
-button, input { font: inherit; }
-.shell { width: min(1180px, calc(100% - 32px)); margin: 0 auto; padding: 56px 0 28px; }
-.hero { max-width: 720px; margin-bottom: 42px; }
-.eyebrow { color: var(--accent); text-transform: uppercase; letter-spacing: .16em; font-size: .76rem; font-weight: 800; }
-h1, h2, p { margin-top: 0; }
-h1 { font-size: clamp(2.5rem, 7vw, 5.5rem); line-height: .95; letter-spacing: -.06em; margin-bottom: 22px; }
-h2 { margin-bottom: 5px; font-size: 1.25rem; }
-.intro { color: var(--muted); font-size: 1.1rem; line-height: 1.6; }
-.toolbar, .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
-.toolbar { margin-bottom: 18px; }
-.muted { color: var(--muted); margin-bottom: 0; font-size: .9rem; }
-.workbench { display: grid; grid-template-columns: minmax(280px, .8fr) minmax(0, 1.4fr); gap: 18px; }
-.panel { background: color-mix(in srgb, var(--panel) 92%, transparent); border: 1px solid var(--border); border-radius: 18px; padding: 22px; box-shadow: 0 16px 50px #0003; }
-.inventory-filters { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 16px; }
-.inventory-search, .source-filter { min-width: 0; border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; background: #111811; color: var(--text); }
-.source-filter { max-width: 170px; }
-.ingredient-list, .recipe-list { display: grid; gap: 10px; margin-top: 20px; }
-.recipe-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
-.filter-button { border: 1px solid var(--border); border-radius: 99px; padding: 7px 11px; background: transparent; color: var(--muted); cursor: pointer; }
-.filter-button:hover, .filter-button.active { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
-.recalc-banner { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding: 9px 11px; border: 1px solid #4e7b86; border-radius: 9px; color: #b9d5da; background: #17282d; font-size: .82rem; font-weight: 800; }
-.recalc-banner[hidden] { display: none; }
-.spinner { width: 13px; height: 13px; border: 2px solid #ffffff44; border-top-color: #b9d5da; border-radius: 50%; animation: spin .7s linear infinite; }
-.recipe-list.is-recalculating { opacity: .45; filter: saturate(.6); }
-@keyframes spin { to { transform: rotate(360deg); } }
-.ingredient-list { gap: 0; }
-.ingredient-row { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 8px 4px; gap: 10px; border-bottom: 1px solid #344237; }
-.ingredient-name { font-weight: 700; }
-.source-badge { display: inline-block; margin-left: 7px; padding: 1px 5px; border: 1px solid var(--border); border-radius: 4px; color: var(--muted); font-size: .62rem; letter-spacing: .08em; vertical-align: 2px; }
-.ingredient-effects { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
-.effect-chip { display: inline-block; border-radius: 4px; padding: 2px 6px; font-size: .71rem; line-height: 1.15; font-weight: 700; }
-.effect-chip.toxic { color: var(--toxic); background: var(--toxic-bg); border: 1px solid #507839; }
-.effect-chip.beneficial { color: var(--beneficial); background: var(--beneficial-bg); border: 1px solid #754354; }
-.effect-chip:hover, .effect-chip:focus-visible { filter: brightness(1.18); outline: 2px solid currentColor; outline-offset: 2px; }
-.quantity-control { display: flex; align-items: center; gap: 8px; }
-.quantity-control input { width: 62px; border: 1px solid var(--border); border-radius: 8px; padding: 7px; background: #111811; color: var(--text); text-align: center; }
-.button { border: 0; border-radius: 9px; padding: 10px 14px; cursor: pointer; font-weight: 800; }
+body { margin: 0; font-family: var(--font-body); font-size: var(--font-size); background: var(--bg); color: var(--text); line-height: 1.4; -webkit-font-smoothing: antialiased; }
+button, input, select { font: inherit; }
+h1, h2, h3, p { margin-top: 0; }
+
+/* layout */
+.shell { width: min(1280px, calc(100% - 24px)); margin: 0 auto; padding: 14px 0 16px; }
+.hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 10px; }
+.hero-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.eyebrow { margin: 0; color: var(--muted); font-size: .85rem; }
+h1 { margin: 0; font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; letter-spacing: var(--display-tracking); text-transform: var(--display-transform); }
+.hero-actions { display: flex; align-items: center; gap: 8px; }
+.tabs { display: flex; padding: 2px; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); }
+.tab { height: 26px; padding: 0 12px; cursor: pointer; color: var(--muted); font-weight: 600; background: transparent; border: 0; border-radius: var(--radius-sm); }
+.tab:hover { color: var(--text); }
+.tab[aria-selected="true"] { color: var(--accent-ink); background: var(--accent); }
+.heading-actions { display: flex; gap: 4px; }
+
+/* my alchemist */
+.alchemist { margin-bottom: 10px; padding: 0; }
+.alchemist summary { display: flex; align-items: baseline; gap: 10px; padding: 8px 10px; cursor: pointer; list-style: none; }
+.alchemist summary::-webkit-details-marker { display: none; }
+.alchemist summary::before { content: "▸"; color: var(--muted); font-size: .75rem; transition: transform .15s; }
+.alchemist[open] summary::before { transform: rotate(90deg); }
+.alchemist summary .muted { margin: 0; }
+.alchemist-grid { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 2px 10px 0 28px; }
+.setting { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: .85rem; }
+.setting select, .suffix-input input { height: 26px; padding: 0 6px; color: var(--text); background: var(--inset); border: 1px solid var(--border); border-radius: var(--radius); }
+.setting select:focus, .suffix-input input:focus { outline: 0; border-color: var(--accent); }
+.setting-skill input[type="range"] { width: 160px; accent-color: var(--accent); }
+.setting-skill output { min-width: 26px; color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
+.setting.check { gap: 6px; cursor: pointer; }
+.setting.check input { margin: 0; accent-color: var(--accent); }
+.suffix-input { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); }
+.suffix-input input { width: 58px; text-align: right; }
+.alchemist-note { padding: 6px 10px 10px 28px; font-size: .75rem; }
+.workbench { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 10px; align-items: start; }
+.panel { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; }
+.inventory-panel { position: sticky; top: 10px; max-height: calc(100vh - 20px); display: flex; flex-direction: column; }
+.panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+h2 { margin: 0; font-family: var(--font-label); font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.muted { margin: 1px 0 0; color: var(--muted); font-size: .8rem; }
+
+/* controls */
+.inventory-filters { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; margin-top: 8px; }
+.inventory-search, .source-filter, .recipe-size-filter {
+  min-width: 0; height: 28px; padding: 0 8px; color: var(--text);
+  background: var(--inset); border: 1px solid var(--border); border-radius: var(--radius);
+}
+.inventory-search:focus, .source-filter:focus, .recipe-size-filter:focus, .quantity-control input:focus, .brew-quantity input:focus { outline: 0; border-color: var(--accent); }
+.source-filter { max-width: 130px; }
+.recipe-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 8px; }
+.filter-button {
+  height: 26px; padding: 0 10px; cursor: pointer; color: var(--muted);
+  background: transparent; border: 1px solid var(--border); border-radius: var(--radius);
+}
+.filter-button:hover { color: var(--text); border-color: var(--border-strong); }
+.filter-button.active { color: var(--accent); background: var(--accent-soft); border-color: var(--accent); }
+.recipe-size-filter { height: 26px; margin-left: auto; }
+.theme-select { margin-left: 0; }
+.recipe-search { flex: 1 1 200px; height: 26px; }
+
+.button { height: 26px; padding: 0 10px; cursor: pointer; font-weight: 600; border: 1px solid transparent; border-radius: var(--radius); }
 .button-primary { background: var(--accent); color: var(--accent-ink); }
-.button-secondary { background: transparent; color: var(--text); border: 1px solid var(--border); }
-.button-danger { background: #ff5364; color: #26090e; border: 1px solid #ff7b87; box-shadow: 0 0 0 2px #ff536433, 0 5px 18px #ff536422; }
-.button-danger:hover { background: #ff7180; }
-.button:disabled { cursor: not-allowed; opacity: .45; }
-.modal-backdrop { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 20px; background: #050806bb; backdrop-filter: blur(4px); }
-.modal-backdrop[hidden] { display: none; }
-.confirm-modal { width: min(460px, 100%); padding: 26px; border: 1px solid #a73e4a; border-radius: 16px; background: #1c1719; box-shadow: 0 24px 80px #000b; }
-.modal-kicker { margin-bottom: 8px; color: #ff7180; font-size: .72rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; }
-.confirm-modal h2 { margin-bottom: 8px; }
-.confirm-modal p:not(.modal-kicker) { color: var(--muted); line-height: 1.55; }
-.modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
-.recipe-card { padding: 16px; }
-.recipe-topline { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.recipe-name { font-size: 1.05rem; font-weight: 800; }
-.recipe-count { color: var(--accent); font-weight: 800; white-space: nowrap; }
-.recipe-effects { color: var(--muted); margin: 7px 0 13px; font-size: .88rem; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
-.recipe-ingredients { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 15px; }
-.ingredient-chip { border: 1px solid var(--border); border-radius: 99px; padding: 4px 8px; font-size: .78rem; color: var(--muted); }
-.brew-controls { display: flex; align-items: center; gap: 10px; }
-.brew-quantity { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: .8rem; }
-.brew-quantity input { width: 54px; border: 1px solid var(--border); border-radius: 8px; padding: 8px 5px; background: #111811; color: var(--text); text-align: center; }
-.empty-state { color: var(--muted); border: 1px dashed var(--border); border-radius: 12px; padding: 26px; text-align: center; }
-.footer { display: flex; justify-content: space-between; gap: 16px; color: var(--muted); font-size: .76rem; padding: 18px 2px; }
+.button-primary:hover:not(:disabled) { filter: brightness(1.1); }
+.button-secondary { background: transparent; color: var(--text); border-color: var(--border-strong); }
+.button-secondary:hover:not(:disabled) { background: var(--raised); }
+.button-danger { background: transparent; color: var(--harmful); border-color: var(--harmful-line); }
+.button-danger:hover { background: var(--harmful-bg); }
+.modal-actions .button-danger { background: var(--harmful); color: var(--harmful-ink); border-color: var(--harmful); }
+.button:disabled { cursor: not-allowed; opacity: .4; }
+
+.recalc-banner { display: flex; align-items: center; gap: 6px; margin-top: 8px; padding: 5px 8px; color: var(--accent); background: var(--accent-soft); border-radius: var(--radius); font-size: .8rem; }
+.recalc-banner[hidden] { display: none; }
+.spinner { width: 11px; height: 11px; border: 2px solid var(--spinner-track); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.recipe-list.is-recalculating { opacity: .4; }
+
+/* ingredient bag */
+.ingredient-list { display: block; margin-top: 8px; overflow-y: auto; min-height: 0; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+.ingredient-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; padding: 6px 6px 6px 4px; border-bottom: 1px solid var(--border); border-left: 2px solid transparent; }
+.ingredient-row:hover { background: var(--panel-hover); }
+.ingredient-row.is-owned { background: var(--accent-soft); border-left-color: var(--accent); }
+.ingredient-row.is-owned .quantity-control input { color: var(--accent); font-weight: 700; }
+.ingredient-name { font-weight: 600; }
+.source-badge { margin-left: 6px; color: var(--muted); font-size: .65rem; letter-spacing: .06em; text-transform: uppercase; }
+.ingredient-effects { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; }
+.effect-chip { display: inline-block; padding: 1px 5px; border-radius: var(--radius-sm); font-size: .7rem; line-height: 1.35; font-weight: 500; }
+.effect-chip.toxic { color: var(--harmful); background: var(--harmful-bg); }
+.effect-chip.beneficial { color: var(--beneficial); background: var(--beneficial-bg); }
+.effect-chip:hover { filter: brightness(1.25); }
+.effect-chip:focus-visible { outline: 1px solid currentColor; outline-offset: 1px; }
+.quantity-control { display: flex; align-items: center; }
+.quantity-control input, .brew-controls input {
+  width: 36px; height: 24px; padding: 0 2px; text-align: center; color: var(--text); font-variant-numeric: tabular-nums;
+  background: var(--inset); border: 1px solid var(--border); border-radius: 0; -moz-appearance: textfield; appearance: textfield;
+}
+.brew-controls input, .brew-stepper .step-button { height: 26px; }
+.quantity-control input::-webkit-inner-spin-button, .quantity-control input::-webkit-outer-spin-button,
+.brew-controls input::-webkit-inner-spin-button, .brew-controls input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.quantity-control input:focus, .brew-controls input:focus { outline: 0; border-color: var(--accent); }
+.step-button { width: 22px; height: 24px; padding: 0; cursor: pointer; color: var(--muted); background: var(--raised); border: 1px solid var(--border); line-height: 1; }
+.step-button:first-child { border-radius: var(--radius) 0 0 var(--radius); border-right: 0; }
+.step-button:last-child { border-radius: 0 var(--radius) var(--radius) 0; border-left: 0; }
+.step-button:hover:not(:disabled) { color: var(--accent); }
+.step-button:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
+.step-button:disabled { cursor: default; opacity: .35; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* recipes */
+.recipe-list { display: grid; gap: 8px; margin-top: 10px; }
+/* Cards sit a step lighter than the panel, with a solid border and a potion/poison colour strip. */
+.recipe-card {
+  --kind: var(--beneficial);
+  --kind-bg: var(--beneficial-bg);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "top top" "ings ctl" "effects effects" "side side";
+  align-items: center; gap: 8px 12px; min-width: 0; padding: 10px 12px 10px 11px;
+  background: var(--card); border: 1px solid var(--card-border); border-left: var(--strip) solid var(--kind); border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+}
+.recipe-card.is-poison { --kind: var(--harmful); --kind-bg: var(--harmful-bg); }
+.recipe-card:hover { border-color: var(--card-border-hover); border-left-color: var(--kind); }
+.recipe-topline { grid-area: top; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.recipe-kind { flex: none; padding: 1px 5px; color: var(--kind); background: var(--kind-bg); border-radius: var(--radius-sm); font-size: .64rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.recipe-name { min-width: 0; margin: 0; font-family: var(--font-display); font-size: .95rem; font-weight: 600; }
+/* Value and batch count: a small inset stat box, label over a bold number. */
+.recipe-stats { flex: none; display: flex; margin: 0 0 0 auto; background: var(--inset); border: 1px solid var(--border); border-radius: var(--radius); }
+.stat { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; min-width: 64px; padding: 3px 10px 4px; }
+.stat + .stat { border-left: 1px solid var(--border); }
+.stat dt { color: var(--muted); font-size: .6rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.stat dd { margin: 0; color: var(--text); font-size: 1rem; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stat:first-child dd { color: var(--accent); }
+.stat.is-missing dd { color: var(--harmful); font-size: .85rem; }
+.recipe-ingredients { grid-area: ings; display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; list-style: none; }
+.ingredient-chip { position: relative; display: flex; align-items: baseline; gap: 5px; white-space: nowrap; padding: 2px 7px; font-size: .8rem; background: var(--inset); border: 1px solid var(--border); border-radius: var(--radius); }
+.ingredient-chip + .ingredient-chip::before { content: "+"; position: absolute; left: -12px; color: var(--muted); }
+.ingredient-qty { color: var(--muted); font-variant-numeric: tabular-nums; }
+.ingredient-stock { color: var(--muted); font-size: .72rem; font-variant-numeric: tabular-nums; }
+.ingredient-chip.is-limiting { border-color: var(--accent); }
+.ingredient-chip.is-limiting .ingredient-stock { color: var(--accent); font-weight: 600; }
+/* Effect table: a dark inset box with one row per effect, name left and strength right. */
+.effect-lines {
+  grid-area: effects; justify-self: start; width: min(100%, 520px); margin: 0; padding: 0; list-style: none; font-size: .8rem;
+  background: var(--inset); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
+}
+.effect-lines li { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 4px 10px; }
+.effect-lines li + li { border-top: 1px solid var(--border); }
+.effect-lines li::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.effect-lines li.toxic { color: var(--harmful); }
+.effect-lines li.beneficial { color: var(--beneficial); }
+.effect-lines li:first-child { background: color-mix(in srgb, var(--kind) 9%, transparent); }
+.effect-lines li:first-child > span:first-child { font-weight: 600; }
+.effect-strength { margin-left: auto; padding-left: 12px; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.side-note { grid-area: side; margin: -2px 0 0; color: var(--harmful); font-size: .75rem; }
+.ingredient-chip.is-missing { border-style: dashed; color: var(--muted); }
+.ingredient-chip.is-missing .ingredient-stock { color: var(--harmful); }
+.effect-chip.is-wanted { outline: 1px solid currentColor; outline-offset: 0; }
+
+/* brew what I need */
+.effect-picker { margin-left: 0; max-width: 220px; }
+.wanted { display: flex; flex-wrap: wrap; gap: 4px; }
+.wanted-chip { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 4px 0 9px; font-weight: 600; border-radius: var(--radius); }
+.wanted-chip.toxic { color: var(--harmful); background: var(--harmful-bg); }
+.wanted-chip.beneficial { color: var(--beneficial); background: var(--beneficial-bg); }
+.wanted-chip button { width: 20px; height: 20px; padding: 0; cursor: pointer; color: inherit; background: transparent; border: 0; border-radius: var(--radius-sm); }
+.wanted-chip button:hover { background: var(--overlay-hover); }
+.holders { display: grid; gap: 8px; margin-top: 10px; }
+.holders:empty { display: none; }
+.holder-group h3 { margin: 0 0 4px; color: var(--muted); font-size: .78rem; font-weight: 500; }
+.holder-group h3 .toxic { color: var(--harmful); font-weight: 600; }
+.holder-group h3 .beneficial { color: var(--beneficial); font-weight: 600; }
+.holder-group .recipe-ingredients { gap: 4px; }
+.holder-group .ingredient-chip + .ingredient-chip::before { content: none; }
+
+/* help */
+.help-dialog { width: min(640px, calc(100% - 24px)); max-height: calc(100vh - 40px); padding: 16px 18px; color: var(--text); background: var(--raised); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-modal); }
+.help-dialog::backdrop { background: var(--backdrop); }
+.help-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.help-dialog h2 { color: var(--text); font-size: 1rem; text-transform: none; letter-spacing: 0; }
+.help-dialog h3 { margin: 14px 0 4px; font-size: .9rem; }
+.help-dialog p, .help-dialog li { margin: 0 0 6px; color: var(--muted); line-height: 1.5; }
+.help-dialog b { color: var(--text); font-weight: 600; }
+.help-dialog ul { margin: 0; padding-left: 18px; }
+.footer a { color: var(--accent); }
+.recipe-legend { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; color: var(--muted); font-size: .78rem; }
+.recipe-legend .ingredient-chip { flex: none; }
+.recipe-legend strong { color: var(--accent); font-weight: 600; }
+.recipes-panel:has(.recipe-list .empty-state) .recipe-legend { display: none; }
+.brew-controls { grid-area: ctl; display: flex; align-items: center; gap: 6px; }
+.recipe-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+.pages { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+.pages[hidden] { display: none; }
+.page-info { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.per-page { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: .8rem; }
+.per-page select { height: 28px; padding: 0 6px; color: var(--text); font-weight: 600; background: var(--inset); border: 1px solid var(--border); border-radius: var(--radius); }
+.per-page select:focus { outline: 0; border-color: var(--accent); }
+.page-button {
+  min-width: 28px; height: 28px; padding: 0 9px; cursor: pointer; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums;
+  background: var(--inset); border: 1px solid var(--border); border-radius: var(--radius);
+}
+.page-button:hover:not(:disabled) { border-color: var(--border-strong); background: var(--raised); }
+.page-button:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
+.page-button.is-current { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); cursor: default; }
+.page-button:disabled { cursor: default; opacity: .4; }
+.page-gap { min-width: 18px; color: var(--muted); text-align: center; }
+.recipe-pagination[hidden] { display: none; }
+.empty-state { padding: 20px; color: var(--muted); text-align: center; border: 1px dashed var(--border-strong); border-radius: var(--radius); }
+
+.footer { display: flex; justify-content: space-between; gap: 12px; padding: 10px 2px 0; color: var(--muted); font-size: .72rem; }
 #status-message { color: var(--accent); }
-@media (max-width: 760px) { .shell { padding-top: 32px; } .workbench { grid-template-columns: 1fr; } .toolbar, .panel-heading, .footer { align-items: flex-start; flex-direction: column; } .footer { gap: 8px; } }
+
+/* modal */
+.modal-backdrop { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 16px; background: var(--backdrop); }
+.modal-backdrop[hidden] { display: none; }
+.confirm-modal { width: min(380px, 100%); padding: 16px; background: var(--raised); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-modal); }
+.modal-kicker { margin-bottom: 4px; color: var(--harmful); font-size: .68rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.confirm-modal h2 { margin-bottom: 6px; color: var(--text); font-size: 1rem; text-transform: none; letter-spacing: 0; }
+.confirm-modal p:not(.modal-kicker) { margin-bottom: 0; color: var(--muted); }
+.modal-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 14px; }
+
+@media (max-width: 900px) {
+  .workbench { grid-template-columns: 1fr; }
+  .inventory-panel { position: static; max-height: 60vh; }
+  .footer { flex-direction: column; gap: 4px; }
+  .hero { flex-direction: column; gap: 2px; }
+}
