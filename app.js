@@ -81,6 +81,8 @@ const inventorySummary = document.querySelector('#inventory-summary');
 const recipeSummary = document.querySelector('#recipe-summary');
 const statusMessage = document.querySelector('#status-message');
 const undoButton = document.querySelector('#undo-brew');
+const ingredientSearch = document.querySelector('#ingredient-search');
+const sourceFilter = document.querySelector('#source-filter');
 
 function loadInventory() {
   try {
@@ -118,11 +120,18 @@ function getRecipes() {
 function render() {
   const total = Object.values(inventory).reduce((sum, value) => sum + value, 0);
   inventorySummary.textContent = `${total} ingredient${total === 1 ? '' : 's'} available`;
-  ingredientList.innerHTML = SORTED_INGREDIENTS.map((ingredient) => `
+  const query = ingredientSearch.value.trim().toLocaleLowerCase();
+  const source = sourceFilter.value;
+  const visibleIngredients = SORTED_INGREDIENTS.filter((ingredient) => {
+    const matchesSource = source === 'all' || ingredient.source === source || (source === 'SS' && ingredient.source === 'CUR+SS');
+    const haystack = `${ingredient.name} ${ingredient.effects.join(' ')}`.toLocaleLowerCase();
+    return matchesSource && (!query || haystack.includes(query));
+  });
+  ingredientList.innerHTML = visibleIngredients.length ? visibleIngredients.map((ingredient) => `
     <label class="ingredient-row">
       <span><span class="ingredient-name">${ingredient.name}</span><span class="source-badge">${sourceLabel(ingredient.source)}</span><span class="ingredient-effects">${ingredient.effects.map(renderEffect).join('')}</span></span>
       <span class="quantity-control"><input type="number" min="0" step="1" value="${inventory[ingredient.id] || 0}" data-ingredient="${ingredient.id}" aria-label="${ingredient.name} quantity"></span>
-    </label>`).join('');
+    </label>`).join('') : '<div class="empty-state">No ingredients match this search and source filter.</div>';
 
   const recipes = getRecipes();
   recipeSummary.textContent = recipes.length ? `${recipes.length} recipe${recipes.length === 1 ? '' : 's'} available right now` : 'No recipes available with the current inventory.';
@@ -185,5 +194,8 @@ document.querySelector('#reset-inventory').addEventListener('click', () => {
   render();
   statusMessage.textContent = 'Inventory reset.';
 });
+
+ingredientSearch.addEventListener('input', render);
+sourceFilter.addEventListener('change', render);
 
 render();

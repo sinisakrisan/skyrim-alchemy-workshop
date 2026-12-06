@@ -36,6 +36,20 @@
               <p class="muted" id="inventory-summary">0 ingredients available</p>
             </div>
           </div>
+          <div class="inventory-filters">
+            <input class="inventory-search" id="ingredient-search" type="search" placeholder="Search by ingredient or effect" autocomplete="off" />
+            <select class="source-filter" id="source-filter" aria-label="Filter ingredients by source">
+              <option value="all">All sources</option>
+              <option value="S">Base game</option>
+              <option value="CUR">Curios</option>
+              <option value="DG">Dawnguard</option>
+              <option value="HF">Hearthfire</option>
+              <option value="DB">Dragonborn</option>
+              <option value="FISH">Fishing</option>
+              <option value="SS">Saints &amp; Seducers</option>
+              <option value="AE">Other AE</option>
+            </select>
+          </div>
           <div class="ingredient-list" id="ingredient-list"></div>
         </aside>
 

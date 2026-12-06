@@ -31,6 +31,9 @@ h2 { margin-bottom: 5px; font-size: 1.25rem; }
 .muted { color: var(--muted); margin-bottom: 0; font-size: .9rem; }
 .workbench { display: grid; grid-template-columns: minmax(280px, .8fr) minmax(0, 1.4fr); gap: 18px; }
 .panel { background: color-mix(in srgb, var(--panel) 92%, transparent); border: 1px solid var(--border); border-radius: 18px; padding: 22px; box-shadow: 0 16px 50px #0003; }
+.inventory-filters { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 16px; }
+.inventory-search, .source-filter { min-width: 0; border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; background: #111811; color: var(--text); }
+.source-filter { max-width: 170px; }
 .ingredient-list, .recipe-list { display: grid; gap: 10px; margin-top: 20px; }
 .ingredient-list { gap: 0; }
 .ingredient-row { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 8px 4px; gap: 10px; border-bottom: 1px solid #344237; }
