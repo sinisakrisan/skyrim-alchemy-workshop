@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sinisakrisan.github.io/skyrim-alchemy-workshop/sitemap.xml

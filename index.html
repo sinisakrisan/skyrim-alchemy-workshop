@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Skyrim alchemy calculator and inventory workshop. Find recipes from the ingredients you have and update your bag live as you brew." />
+    <link rel="canonical" href="https://sinisakrisan.github.io/skyrim-alchemy-workshop/" />
+    <meta property="og:title" content="Skyrim Alchemy Workshop" />
+    <meta property="og:description" content="Find Skyrim potion and poison recipes from your current ingredients, then deduct them live as you brew." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://sinisakrisan.github.io/skyrim-alchemy-workshop/" />
+    <title>Skyrim Alchemy Workshop</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="hero">
+        <p class="eyebrow">A practical alchemist's workbench</p>
+        <h1>Skyrim Alchemy Workshop</h1>
+        <p class="intro">A Skyrim alchemy calculator for discovering potion and poison recipes from the ingredients you actually have.</p>
+      </header>
+
+      <section class="toolbar" aria-label="Inventory controls">
+        <div>
+          <h2>Your inventory</h2>
+          <p class="muted">Adjust quantities manually. Changes are saved in this browser.</p>
+        </div>
+        <button class="button button-secondary" id="reset-inventory" type="button">Reset inventory</button>
+      </section>
+
+      <section class="workbench">
+        <aside class="panel inventory-panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Ingredients</h2>
+              <p class="muted" id="inventory-summary">0 ingredients available</p>
+            </div>
+          </div>
+          <div class="ingredient-list" id="ingredient-list"></div>
+        </aside>
+
+        <section class="panel recipes-panel" aria-live="polite">
+          <div class="panel-heading">
+            <div>
+              <h2>What can I brew?</h2>
+              <p class="muted" id="recipe-summary">Add ingredients to see recipes.</p>
+            </div>
+            <button class="button button-secondary" id="undo-brew" type="button" disabled>Undo</button>
+          </div>
+          <div class="recipe-list" id="recipe-list"></div>
+        </section>
+      </section>
+
+      <footer class="footer">
+        <span>Unofficial fan-made tool. No save-file import, alchemy-level calculations, or price optimization.</span>
+        <span id="status-message" role="status"></span>
+      </footer>
+    </main>
+    <script src="app.js" type="module"></script>
+  </body>
+</html>
