@@ -74,7 +74,8 @@ const EFFECT_DESCRIPTIONS = {
 };
 let inventory = loadInventory();
 let lastBrew = null;
-let recipeFilter = 'all';
+let recipeKind = 'all';
+let removeSideEffects = false;
 
 const ingredientList = document.querySelector('#ingredient-list');
 const recipeList = document.querySelector('#recipe-list');
@@ -140,10 +141,9 @@ function render() {
   const recipes = getRecipes();
   const visibleRecipes = recipes.filter((recipe) => {
     const isPoison = recipe.effects.some((effect) => effectTone(effect) === 'toxic');
-    if (recipeFilter === 'potion') return !isPoison;
-    if (recipeFilter === 'poison') return isPoison;
-    if (recipeFilter === 'pure') return recipe.effects.length === 1;
-    return true;
+    const matchesKind = recipeKind === 'all' || (recipeKind === 'poison' ? isPoison : !isPoison);
+    const matchesPurity = !removeSideEffects || recipe.effects.length === 1;
+    return matchesKind && matchesPurity;
   });
   recipeSummary.textContent = visibleRecipes.length ? `${visibleRecipes.length} recipe${visibleRecipes.length === 1 ? '' : 's'} available right now` : 'No recipes match the current filters.';
   recipeList.innerHTML = visibleRecipes.length ? visibleRecipes.map((recipe) => `
@@ -189,12 +189,18 @@ recipeList.addEventListener('click', (event) => {
   }
 });
 
-document.querySelectorAll('[data-recipe-filter]').forEach((button) => {
+document.querySelectorAll('[data-recipe-kind]').forEach((button) => {
   button.addEventListener('click', () => {
-    recipeFilter = button.dataset.recipeFilter;
-    document.querySelectorAll('[data-recipe-filter]').forEach((item) => item.classList.toggle('active', item === button));
+    recipeKind = button.dataset.recipeKind;
+    document.querySelectorAll('[data-recipe-kind]').forEach((item) => item.classList.toggle('active', item === button));
     render();
   });
+});
+document.querySelector('#toggle-side-effects').addEventListener('click', (event) => {
+  removeSideEffects = !removeSideEffects;
+  event.currentTarget.classList.toggle('active', removeSideEffects);
+  event.currentTarget.setAttribute('aria-pressed', String(removeSideEffects));
+  render();
 });
 
 undoButton.addEventListener('click', () => {
