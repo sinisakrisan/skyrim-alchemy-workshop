@@ -9,6 +9,68 @@ const HARMFUL_EFFECTS = new Set([
   'Lingering Damage Stamina', 'Weakness to Fire', 'Weakness to Frost', 'Weakness to Magic',
   'Weakness to Poison', 'Weakness to Shock', 'Slow', 'Fear', 'Frenzy', 'Paralysis'
 ]);
+const EFFECT_DESCRIPTIONS = {
+  'Cure Disease': 'Removes one disease from the drinker.',
+  'Cure Poison': 'Removes poison from the drinker.',
+  'Damage Health': 'Reduces the target\'s Health.',
+  'Damage Magicka': 'Reduces the target\'s Magicka.',
+  'Damage Magicka Regen': 'Reduces the target\'s Magicka regeneration.',
+  'Damage Stamina': 'Reduces the target\'s Stamina.',
+  'Damage Stamina Regen': 'Reduces the target\'s Stamina regeneration.',
+  'Fear': 'Makes affected targets flee from combat.',
+  'Fortify Alteration': 'Improves Alteration spell effectiveness.',
+  'Fortify Barter': 'Improves buying and selling prices.',
+  'Fortify Block': 'Improves damage reduction while blocking.',
+  'Fortify Carry Weight': 'Increases maximum carrying capacity.',
+  'Fortify Conjuration': 'Reduces the Magicka cost of Conjuration spells.',
+  'Fortify Destruction': 'Reduces the Magicka cost of Destruction spells.',
+  'Fortify Enchanting': 'Improves the strength of enchantments made at an enchanting table.',
+  'Fortify Health': 'Increases maximum Health.',
+  'Fortify Heavy Armor': 'Improves Heavy Armor skill.',
+  'Fortify Illusion': 'Reduces the Magicka cost of Illusion spells.',
+  'Fortify Light Armor': 'Improves Light Armor skill.',
+  'Fortify Lockpicking': 'Improves Lockpicking skill.',
+  'Fortify Magicka': 'Increases maximum Magicka.',
+  'Fortify Marksman': 'Improves bow and crossbow damage.',
+  'Fortify One-handed': 'Improves One-handed weapon damage.',
+  'Fortify Persuasion': 'Improves persuasion chances in dialogue.',
+  'Fortify Pickpocket': 'Improves Pickpocket skill.',
+  'Fortify Restoration': 'Reduces the Magicka cost of Restoration spells.',
+  'Fortify Smithing': 'Improves tempering of weapons and armor.',
+  'Fortify Sneak': 'Improves Sneak skill.',
+  'Fortify Stamina': 'Increases maximum Stamina.',
+  'Fortify Two-handed': 'Improves Two-handed weapon damage.',
+  'Frenzy': 'Makes affected targets attack nearby creatures and people.',
+  'Invisibility': 'Makes the drinker invisible until an action breaks the effect.',
+  'Light': 'Creates temporary illumination around the drinker; this is not Light Armor.',
+  'Lingering Damage Health': 'Damages Health gradually over time.',
+  'Lingering Damage Magicka': 'Damages Magicka gradually over time.',
+  'Lingering Damage Stamina': 'Damages Stamina gradually over time.',
+  'Night Eye': 'Improves vision in dark areas.',
+  'Paralysis': 'Prevents the target from moving or acting temporarily.',
+  'Ravage Health': 'Permanently reduces the target\'s current maximum Health until restored.',
+  'Ravage Magicka': 'Permanently reduces the target\'s current maximum Magicka until restored.',
+  'Ravage Stamina': 'Permanently reduces the target\'s current maximum Stamina until restored.',
+  'Regenerate Health': 'Restores Health gradually over time.',
+  'Regenerate Magicka': 'Restores Magicka gradually over time.',
+  'Regenerate Stamina': 'Restores Stamina gradually over time.',
+  'Resist Fire': 'Reduces incoming fire damage.',
+  'Resist Frost': 'Reduces incoming frost damage.',
+  'Resist Magic': 'Reduces incoming magical damage.',
+  'Resist Poison': 'Reduces incoming poison damage.',
+  'Resist Shock': 'Reduces incoming shock damage.',
+  'Restore Health': 'Restores Health immediately.',
+  'Restore Magicka': 'Restores Magicka immediately.',
+  'Restore Stamina': 'Restores Stamina immediately.',
+  'Slow': 'Reduces the target\'s movement speed.',
+  'Spell Absorption': 'Absorbs some incoming spells and converts them into Magicka.',
+  'Waterbreathing': 'Allows the drinker to breathe underwater.',
+  'Weakness to Fire': 'Makes the target more vulnerable to fire damage.',
+  'Weakness to Frost': 'Makes the target more vulnerable to frost damage.',
+  'Weakness to Magic': 'Makes the target more vulnerable to magical damage.',
+  'Weakness to Poison': 'Makes the target more vulnerable to poison damage.',
+  'Weakness to Shock': 'Makes the target more vulnerable to shock damage.'
+};
 let inventory = loadInventory();
 let lastBrew = null;
 
@@ -33,7 +95,7 @@ function loadInventory() {
 
 function saveInventory() { localStorage.setItem(STORAGE_KEY, JSON.stringify(inventory)); }
 function effectTone(effect) { return HARMFUL_EFFECTS.has(effect) ? 'toxic' : 'beneficial'; }
-function renderEffect(effect) { return `<span class="effect-chip ${effectTone(effect)}">${effect}</span>`; }
+function renderEffect(effect) { const description = EFFECT_DESCRIPTIONS[effect] || 'An alchemical effect used by this ingredient.'; return `<span class="effect-chip ${effectTone(effect)}" title="${description}" aria-label="${effect}: ${description}" tabindex="0">${effect}</span>`; }
 
 function getRecipes() {
   const recipes = [];
