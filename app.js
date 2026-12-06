@@ -74,6 +74,7 @@ const EFFECT_DESCRIPTIONS = {
 };
 let inventory = loadInventory();
 let lastBrew = null;
+let recipeFilter = 'all';
 
 const ingredientList = document.querySelector('#ingredient-list');
 const recipeList = document.querySelector('#recipe-list');
@@ -137,8 +138,15 @@ function render() {
     </label>`).join('') : '<div class="empty-state">No ingredients match this search and source filter.</div>';
 
   const recipes = getRecipes();
-  recipeSummary.textContent = recipes.length ? `${recipes.length} recipe${recipes.length === 1 ? '' : 's'} available right now` : 'No recipes available with the current inventory.';
-  recipeList.innerHTML = recipes.length ? recipes.map((recipe) => `
+  const visibleRecipes = recipes.filter((recipe) => {
+    const isPoison = recipe.effects.some((effect) => effectTone(effect) === 'toxic');
+    if (recipeFilter === 'potion') return !isPoison;
+    if (recipeFilter === 'poison') return isPoison;
+    if (recipeFilter === 'pure') return recipe.effects.length === 1;
+    return true;
+  });
+  recipeSummary.textContent = visibleRecipes.length ? `${visibleRecipes.length} recipe${visibleRecipes.length === 1 ? '' : 's'} available right now` : 'No recipes match the current filters.';
+  recipeList.innerHTML = visibleRecipes.length ? visibleRecipes.map((recipe) => `
     <article class="recipe-card">
       <div class="recipe-topline"><span class="recipe-name">${recipe.effects.join(' + ')}</span><span class="recipe-count">${recipe.available} possible</span></div>
       <p class="recipe-effects">Shared effects: ${recipe.effects.map(renderEffect).join('')}</p>
@@ -179,6 +187,14 @@ recipeList.addEventListener('click', (event) => {
     const quantityInput = recipeList.querySelector(`[data-quantity="${button.dataset.recipe}"]`);
     brew(button.dataset.recipe, quantityInput?.value);
   }
+});
+
+document.querySelectorAll('[data-recipe-filter]').forEach((button) => {
+  button.addEventListener('click', () => {
+    recipeFilter = button.dataset.recipeFilter;
+    document.querySelectorAll('[data-recipe-filter]').forEach((item) => item.classList.toggle('active', item === button));
+    render();
+  });
 });
 
 undoButton.addEventListener('click', () => {

@@ -61,6 +61,12 @@
             </div>
             <button class="button button-secondary" id="undo-brew" type="button" disabled>Undo</button>
           </div>
+          <div class="recipe-filters" role="group" aria-label="Recipe filters">
+            <button class="filter-button active" type="button" data-recipe-filter="all">All</button>
+            <button class="filter-button" type="button" data-recipe-filter="potion">Potions</button>
+            <button class="filter-button" type="button" data-recipe-filter="poison">Poisons</button>
+            <button class="filter-button" type="button" data-recipe-filter="pure">Remove extra effect</button>
+          </div>
           <div class="recipe-list" id="recipe-list"></div>
         </section>
       </section>
