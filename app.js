@@ -33,7 +33,7 @@ function loadInventory() {
 
 function saveInventory() { localStorage.setItem(STORAGE_KEY, JSON.stringify(inventory)); }
 function effectTone(effect) { return HARMFUL_EFFECTS.has(effect) ? 'toxic' : 'beneficial'; }
-function renderEffect(effect) { const tone = effectTone(effect); return `<span class="effect-chip ${tone}"><span class="effect-kind">${tone === 'toxic' ? 'TOXIC' : 'BENEFICIAL'}</span>${effect}</span>`; }
+function renderEffect(effect) { return `<span class="effect-chip ${effectTone(effect)}">${effect}</span>`; }
 
 function getRecipes() {
   const recipes = [];
