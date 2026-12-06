@@ -38,8 +38,9 @@ h2 { margin-bottom: 5px; font-size: 1.25rem; }
 .recipe-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
 .filter-button { border: 1px solid var(--border); border-radius: 99px; padding: 7px 11px; background: transparent; color: var(--muted); cursor: pointer; }
 .filter-button:hover, .filter-button.active { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
-.recalc-banner { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding: 9px 11px; border: 1px solid var(--accent); border-radius: 9px; color: var(--accent); background: #2d3d1f; font-size: .82rem; font-weight: 800; }
-.spinner { width: 13px; height: 13px; border: 2px solid #ffffff55; border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; }
+.recalc-banner { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding: 9px 11px; border: 1px solid #4e7b86; border-radius: 9px; color: #b9d5da; background: #17282d; font-size: .82rem; font-weight: 800; }
+.recalc-banner[hidden] { display: none; }
+.spinner { width: 13px; height: 13px; border: 2px solid #ffffff44; border-top-color: #b9d5da; border-radius: 50%; animation: spin .7s linear infinite; }
 .recipe-list.is-recalculating { opacity: .45; filter: saturate(.6); }
 @keyframes spin { to { transform: rotate(360deg); } }
 .ingredient-list { gap: 0; }
