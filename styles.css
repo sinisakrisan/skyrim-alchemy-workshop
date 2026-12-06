@@ -32,11 +32,12 @@ h2 { margin-bottom: 5px; font-size: 1.25rem; }
 .workbench { display: grid; grid-template-columns: minmax(280px, .8fr) minmax(0, 1.4fr); gap: 18px; }
 .panel { background: color-mix(in srgb, var(--panel) 92%, transparent); border: 1px solid var(--border); border-radius: 18px; padding: 22px; box-shadow: 0 16px 50px #0003; }
 .ingredient-list, .recipe-list { display: grid; gap: 10px; margin-top: 20px; }
-.ingredient-row, .recipe-card { background: var(--panel-soft); border: 1px solid #344237; border-radius: 12px; }
-.ingredient-row { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 12px 14px; gap: 12px; }
+.ingredient-list { gap: 0; }
+.ingredient-row { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 8px 4px; gap: 10px; border-bottom: 1px solid #344237; }
 .ingredient-name { font-weight: 700; }
+.source-badge { display: inline-block; margin-left: 7px; padding: 1px 5px; border: 1px solid var(--border); border-radius: 4px; color: var(--muted); font-size: .62rem; letter-spacing: .08em; vertical-align: 2px; }
 .ingredient-effects { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
-.effect-chip { display: inline-block; border-radius: 5px; padding: 3px 7px; font-size: .75rem; line-height: 1.2; font-weight: 700; }
+.effect-chip { display: inline-block; border-radius: 4px; padding: 2px 6px; font-size: .71rem; line-height: 1.15; font-weight: 700; }
 .effect-chip.toxic { color: var(--toxic); background: var(--toxic-bg); border: 1px solid #507839; }
 .effect-chip.beneficial { color: var(--beneficial); background: var(--beneficial-bg); border: 1px solid #754354; }
 .effect-chip:hover, .effect-chip:focus-visible { filter: brightness(1.18); outline: 2px solid currentColor; outline-offset: 2px; }

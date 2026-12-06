@@ -3,6 +3,7 @@ const INGREDIENTS = window.INGREDIENTS;
 const STORAGE_KEY = 'skyrim-alchemy-workshop-inventory';
 const ingredientById = new Map(INGREDIENTS.map((ingredient) => [ingredient.id, ingredient]));
 const SORTED_INGREDIENTS = [...INGREDIENTS].sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
+const SOURCE_LABELS = { S: 'BASE', DG: 'DAWNGUARD', HF: 'HEARTHFIRE', DB: 'DRAGONBORN', FISH: 'FISHING', CUR: 'CURIOS', 'CUR+SS': 'CURIOS + SAINTS', SS: 'SAINTS & SEDUCERS', AE: 'AE' };
 const HARMFUL_EFFECTS = new Set([
   'Damage Health', 'Damage Magicka', 'Damage Stamina', 'Damage Magicka Regen', 'Damage Stamina Regen',
   'Ravage Health', 'Ravage Magicka', 'Ravage Stamina', 'Lingering Damage Health', 'Lingering Damage Magicka',
@@ -95,6 +96,7 @@ function loadInventory() {
 
 function saveInventory() { localStorage.setItem(STORAGE_KEY, JSON.stringify(inventory)); }
 function effectTone(effect) { return HARMFUL_EFFECTS.has(effect) ? 'toxic' : 'beneficial'; }
+function sourceLabel(source) { return SOURCE_LABELS[source] || source || 'BASE'; }
 function renderEffect(effect) { const description = EFFECT_DESCRIPTIONS[effect] || 'An alchemical effect used by this ingredient.'; return `<span class="effect-chip ${effectTone(effect)}" title="${description}" aria-label="${effect}: ${description}" tabindex="0">${effect}</span>`; }
 
 function getRecipes() {
@@ -118,7 +120,7 @@ function render() {
   inventorySummary.textContent = `${total} ingredient${total === 1 ? '' : 's'} available`;
   ingredientList.innerHTML = SORTED_INGREDIENTS.map((ingredient) => `
     <label class="ingredient-row">
-      <span><span class="ingredient-name">${ingredient.name}</span><span class="ingredient-effects">${ingredient.effects.map(renderEffect).join('')}</span></span>
+      <span><span class="ingredient-name">${ingredient.name}</span><span class="source-badge">${sourceLabel(ingredient.source)}</span><span class="ingredient-effects">${ingredient.effects.map(renderEffect).join('')}</span></span>
       <span class="quantity-control"><input type="number" min="0" step="1" value="${inventory[ingredient.id] || 0}" data-ingredient="${ingredient.id}" aria-label="${ingredient.name} quantity"></span>
     </label>`).join('');
 
