@@ -1,4 +1,4 @@
-import { INGREDIENTS } from './ingredient-data.js';
+const INGREDIENTS = window.INGREDIENTS;
 
 const STORAGE_KEY = 'skyrim-alchemy-workshop-inventory';
 const ingredientById = new Map(INGREDIENTS.map((ingredient) => [ingredient.id, ingredient]));
