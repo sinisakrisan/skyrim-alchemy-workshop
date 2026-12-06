@@ -2,7 +2,7 @@ import { INGREDIENTS } from './ingredient-data.js';
 
 const STORAGE_KEY = 'skyrim-alchemy-workshop-inventory';
 const ingredientById = new Map(INGREDIENTS.map((ingredient) => [ingredient.id, ingredient]));
-const SORTED_INGREDIENTS = [...INGREDIENTS].sort((a, b) => a.name.localeCompare(b.name));
+const SORTED_INGREDIENTS = [...INGREDIENTS].sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
 let inventory = loadInventory();
 let lastBrew = null;
 
