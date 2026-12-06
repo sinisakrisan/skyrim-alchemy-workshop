@@ -1,11 +1,4 @@
-const INGREDIENTS = [
-  { id: 'blue-mountain-flower', name: 'Blue Mountain Flower', effects: ['Restore Health', 'Fortify Health', 'Fortify Conjuration'], quantity: 3 },
-  { id: 'wheat', name: 'Wheat', effects: ['Restore Health', 'Fortify Health', 'Damage Stamina Regen'], quantity: 3 },
-  { id: 'butterfly-wing', name: 'Butterfly Wing', effects: ['Restore Health', 'Damage Magicka'], quantity: 2 },
-  { id: 'swamp-fungal-pod', name: 'Swamp Fungal Pod', effects: ['Resist Shock', 'Restore Health', 'Paralyze'], quantity: 2 },
-  { id: 'deathbell', name: 'Deathbell', effects: ['Damage Health', 'Damage Stamina', 'Slow'], quantity: 2 },
-  { id: 'salt-pile', name: 'Salt Pile', effects: ['Restore Magicka', 'Resist Magic', 'Slow'], quantity: 2 },
-];
+import { INGREDIENTS } from './ingredients.js';
 
 const STORAGE_KEY = 'skyrim-alchemy-workshop-inventory';
 const ingredientById = new Map(INGREDIENTS.map((ingredient) => [ingredient.id, ingredient]));
