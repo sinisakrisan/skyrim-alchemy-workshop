@@ -28,8 +28,8 @@
         </div>
         <nav class="hero-actions" aria-label="Views">
           <div class="tabs" role="tablist">
-            <button class="tab" type="button" role="tab" id="tab-brew" aria-controls="pane-brew" aria-selected="true">What can I brew</button>
-            <button class="tab" type="button" role="tab" id="tab-find" aria-controls="pane-find" aria-selected="false">Brew what I need</button>
+            <button class="tab" type="button" role="tab" id="tab-brew" aria-controls="pane-brew" aria-selected="true">What can be brewed</button>
+            <button class="tab" type="button" role="tab" id="tab-find" aria-controls="pane-find" aria-selected="false">Brew specific effects</button>
           </div>
           <select class="recipe-size-filter theme-select" id="theme-select" aria-label="Theme">
             <option value="nordic">Nordic</option>
@@ -142,7 +142,7 @@
               <option value="SS">Saints &amp; Seducers</option>
               <option value="AE">Other AE</option>
             </select>
-            <button class="filter-button owned-toggle" type="button" id="toggle-owned" aria-pressed="false">Only mine</button>
+            <button class="filter-button owned-toggle" type="button" id="toggle-owned" aria-pressed="false" title="Show only ingredients with a quantity greater than zero">Available</button>
           </div>
           <div class="ingredient-list" id="ingredient-list"></div>
         </aside>
@@ -150,7 +150,7 @@
         <section class="panel recipes-panel" id="pane-brew" role="tabpanel" aria-labelledby="tab-brew" aria-live="polite">
           <div class="panel-heading brew-heading">
             <div>
-              <h2>What you can brew</h2>
+              <h2>What can be brewed</h2>
               <p class="muted" id="recipe-summary"></p>
             </div>
             <div class="recipe-kind-filters" role="group" aria-label="Recipe filters">
@@ -191,7 +191,7 @@
         <section class="panel recipes-panel" id="pane-find" role="tabpanel" aria-labelledby="tab-find" aria-live="polite" hidden>
           <div class="panel-heading">
             <div>
-              <h2>What do you need</h2>
+              <h2>Brew specific effects</h2>
               <p class="muted" id="find-summary">Pick up to three effects the potion should have.</p>
             </div>
           </div>
@@ -200,7 +200,7 @@
             <div class="wanted" id="wanted"></div>
           </div>
           <div class="recipe-filters">
-            <button class="filter-button" type="button" id="toggle-only-mine" aria-pressed="false">Only my ingredients</button>
+            <button class="filter-button" type="button" id="toggle-only-mine" aria-pressed="false">Only available</button>
             <button class="filter-button" type="button" id="toggle-clean" aria-pressed="true" title="Hide recipes where an effect you didn't pick is the strongest one">No stronger extra effects</button>
           </div>
           <div class="holders" id="holders"></div>
@@ -234,21 +234,31 @@
         <h2 id="help-title">How to use</h2>
         <button class="button button-secondary" id="help-close" type="button">Close</button>
       </div>
-      <p>A Skyrim alchemy calculator made for console players: you keep your inventory up to date by hand, and it shows what you can brew and how strong and valuable each potion is.</p>
-      <h3>1. Fill your inventory</h3>
-      <p>Find each ingredient you carry and set its count with <b>+</b> and <b>−</b>, or type the number. <b>Only mine</b> hides everything you don't have. Your inventory is saved in this browser.</p>
-      <h3>2. Set up your alchemist</h3>
-      <p>Expand <b>My alchemist</b> and set your Alchemy skill, Alchemist perk rank, Physician, Benefactor and Poisoner. Enter the Fortify Alchemy percentage for your ring, necklace, headgear and gloves. The total is calculated automatically, and strength and value update right away.</p>
-      <h3>3. What can I brew</h3>
-      <p>Every potion and poison your inventory can make, most valuable first. Each card shows what goes in the cauldron (one of each per potion), the strength of every effect, how many you can brew, and the <b>limiting ingredient</b> outlined in amber, the one you'll run out of first. Pick how many to brew and press <b>Brew</b> to take the ingredients out of your inventory. <b>Undo brew</b> restores the ingredients from your most recent brew. You can undo up to the last 20 brews during this visit, newest first. Clearing the inventory clears this history.</p>
-      <h3>4. Brew what I need</h3>
-      <p>Pick up to three effects. You'll see which ingredients carry each one and the best combinations, with recipes you can brew right now first. Ingredients you don't have are dimmed. <b>No stronger extra effects</b> hides recipes where an effect you didn't ask for is the strongest one, since that effect would name the potion and could turn it into a poison.</p>
+      <p>Welcome to the Skyrim Alchemy Workshop, an advanced tool that takes your real-life alchemy skill all the way to 10,000. :)</p>
+      <p>Keep your inventory up to date manually or by importing a PC save file, and the workshop will show what you can brew and how strong and valuable each potion or poison is.</p>
+      <h3>1. Set up your alchemist (optional)</h3>
+      <p>If you just want to find ingredient combinations, you can skip this step. Set up <b>My alchemist</b> for strength and value estimates that reflect your character.</p>
+      <p>Select <b>Edit</b> in My alchemist and set your Alchemy skill, Alchemist perk rank, Physician, Benefactor and Poisoner. Skill and perk requirements are enforced automatically. Enter the Fortify Alchemy percentage for your ring, necklace, headgear and gloves. The total is calculated automatically, and strength and value update right away.</p>
+      <h3>2. Fill your inventory</h3>
+      <p>Find each ingredient you carry and adjust its quantity with <b>+</b> and <b>−</b>, or type the number. If you play on PC, you can also use <b>Import save</b> to read ingredient counts from a supported save file. See the import limitations below.</p>
+      <p>The <b>Available</b> filter shows only ingredients with a quantity greater than zero. Your inventory is saved in this browser.</p>
+      <h3>3. What can be brewed</h3>
+      <p>This view shows the potions and poisons you can make with your inventory, sorted by value by default. Each card shows the ingredients needed, the strength of every effect, how many you can brew, and any <b>limiting ingredient</b>, which determines how many batches your inventory can make.</p>
+      <p>Brew a recipe in the game, then choose the same quantity here and press <b>Brew</b>. The workshop deducts the ingredients and recalculates your recipes, helping you keep track as you play.</p>
+      <p><b>Undo brew</b> restores the ingredients used by your most recent brew. You can undo up to the last 20 brews during this visit, newest first. Refreshing the page, clearing your inventory or importing a save clears this history.</p>
+      <h3>4. Brew specific effects</h3>
+      <p>Looking for a particular result? Switch to this view and pick up to three effects. You'll see which ingredients carry each effect and recipes that combine all the selected effects, with recipes you can brew right now listed first.</p>
+      <p><b>Only available</b> limits both the ingredient lists and recipes to your current inventory. Turn it off to see other combinations and the ingredients you're missing. Unavailable ingredients are dimmed.</p>
+      <p><b>No stronger extra effects</b> hides recipes whose strongest effect is outside your selection. That effect would determine the recipe's name and could turn the result into a poison.</p>
+      <h3>Save import limitations</h3>
+      <p>Save import is experimental and supports PC Skyrim Special/Anniversary Edition <b>.ess</b> files. Official DLC, bundled Anniversary content and reviewed unrelated plugins are supported. Unknown plugins stop the import for compatibility review, and known alchemy or perk overhauls are rejected. Console save containers and original Skyrim/Legendary Edition saves are unsupported.</p>
+      <p>Your save is read locally in your browser. Review the ingredient preview before selecting <b>Replace inventory</b>. This replaces ingredient counts and clears brew undo history. Your alchemist settings are kept, so update them separately to match the character in the save.</p>
       <h3>Good to know</h3>
-      <p>Strength and value use your skill and perks. Each potion consumes one of each ingredient. An effect uses the strongest contributing ingredient, and the strongest effect determines whether the result is a potion or poison.</p>
+      <p>Strength and value use your skill, perks and gear bonuses. Each potion or poison consumes one of each ingredient in its recipe. An effect uses the strongest contributing ingredient, and the strongest effect determines whether the result is a potion or poison.</p>
       <ul>
-        <li>The strongest effect decides whether you get a potion or a poison. A harmful effect in a potion (or a beneficial one in a poison) is a side effect. The Purity filter shows only recipes without side effects.</li>
+        <li>A harmful effect in a potion, or a beneficial effect in a poison, is a side effect. The <b>Purity</b> filter shows only recipes without side effects.</li>
         <li>Numbers can differ from the game by 1 because of rounding.</li>
-        <li>Mods that change alchemy (CACO, Requiem and similar) aren't accounted for.</li>
+        <li>Mods that change ingredients, effects, alchemy perks or recipes, such as CACO and Requiem, are unsupported.</li>
       </ul>
     </dialog>
 
@@ -257,7 +267,7 @@
     <script src="alchemy-effects.js?v=2"></script>
     <script src="save-formids.js?v=2"></script>
     <script src="save-import.js?v=2"></script>
-    <script src="app.js?v=17" defer></script>
+    <script src="app.js?v=18" defer></script>
     <dialog class="save-import-dialog" id="save-import-dialog" aria-labelledby="save-import-title">
       <h2 id="save-import-title">Import inventory from a save</h2>
       <p id="save-import-summary" role="status"></p>

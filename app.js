@@ -370,7 +370,7 @@ function renderInventory() {
     const haystack = `${ingredient.name} ${ingredient.effects.join(' ')}`.toLocaleLowerCase();
     return matchesSource && (!ui.ownedOnly || inventory[ingredient.id] > 0) && (!query || haystack.includes(query));
   });
-  const empty = ui.ownedOnly && !kinds ? 'Your inventory is empty. Turn off “Only mine” and add ingredients with +.' : 'No ingredients match this search and source filter.';
+  const empty = ui.ownedOnly && !kinds ? 'Your inventory is empty. Turn off “Available” and add ingredients with +.' : 'No ingredients match this search and source filter.';
   ingredientList.innerHTML = visible.length ? visible.map((ingredient) => {
     const quantity = inventory[ingredient.id] || 0;
     return `
@@ -385,7 +385,7 @@ function renderInventory() {
   }).join('') : `<div class="empty-state">${empty}</div>`;
 }
 
-/* ---------- What can I brew ---------- */
+/* ---------- What can be brewed ---------- */
 
 function renderBrewPane({ keepPage = false } = {}) {
   const size = Number(recipeSize.value);
@@ -485,7 +485,7 @@ function bindPagination(nav, list, getPage, goTo) {
   });
 }
 
-/* ---------- Brew what I need ---------- */
+/* ---------- Brew specific effects ---------- */
 
 function fillEffectPicker() {
   const used = new Set(INGREDIENTS.flatMap((ingredient) => ingredient.effects));
@@ -540,9 +540,10 @@ function renderFindPane({ keepPage = false } = {}) {
     return;
   }
   $('#holders').innerHTML = wanted.map((effect) => {
-    const holders = SORTED_INGREDIENTS.filter((ingredient) => ingredient.effects.includes(effect))
+    const holders = SORTED_INGREDIENTS.filter((ingredient) => ingredient.effects.includes(effect)
+      && (!ui.onlyMine || inventory[ingredient.id] > 0))
       .sort((a, b) => (inventory[b.id] || 0) - (inventory[a.id] || 0));
-    return `<div class="holder-group"><h3><span class="${effectTone(effect)}">${effect}</span> · ${holders.length} ingredient${holders.length === 1 ? '' : 's'}</h3>
+    return `<div class="holder-group"><h3><span class="${effectTone(effect)}">${effect}</span> · ${holders.length} ${ui.onlyMine ? 'available ' : ''}ingredient${holders.length === 1 ? '' : 's'}</h3>
       <ul class="recipe-ingredients" role="list">${holders.map((ingredient) => {
         const have = inventory[ingredient.id] || 0;
         return `<li class="ingredient-chip${have ? '' : ' is-missing'}"><span>${ingredient.name}</span><span class="ingredient-stock">${have ? `${have} in inventory` : 'not in inventory'}</span></li>`;
@@ -559,7 +560,7 @@ function renderFindPage() {
   const start = findPage * ui.perPage;
   const shown = remember(findResults.slice(start, start + ui.perPage));
   findList.innerHTML = shown.length ? shown.map(renderRecipe).join('')
-    : `<div class="empty-state">${ui.onlyMine ? 'You can’t brew this from what’s in your inventory. Turn off “Only my ingredients” to see what’s missing.' : 'These effects can’t be combined in one potion.'}</div>`;
+    : `<div class="empty-state">${ui.onlyMine ? 'You can’t brew this from what’s in your inventory. Turn off “Only available” to see what’s missing.' : 'These effects can’t be combined in one potion.'}</div>`;
   renderPagination($('#find-pagination'), findPage, findResults.length, ui.perPage);
 }
 
