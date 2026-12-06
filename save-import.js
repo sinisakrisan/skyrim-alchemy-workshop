@@ -341,9 +341,6 @@
       requireFormat(plugin, 'An inventory item references an unknown plugin.');
       const id = lookup.get(`${plugin.toLowerCase()}:${form & (light ? 0xfff : 0xffffff)}`);
       if (id) inventory[id] += quantity;
-      else if (plugin.toLowerCase() === '_resourcepack.esl' && (form & 0xfff) === 208) {
-        skippedIngredients.push(`Aloe Vera Leaves (${quantity})`);
-      }
     }
     return { name: save.name, level: save.level, location: save.location, inventory,
       plugins: save.plugins, itemRecords: items.length, skippedIngredients };

@@ -175,14 +175,17 @@ h1 { margin: 0; font-family: var(--font-display); font-size: 1.15rem; font-weigh
 .disclosure { display: inline-flex; flex: none; align-items: center; gap: 6px; height: 28px; padding: 0 8px 0 10px; cursor: pointer; color: var(--muted); font-weight: 600; font-size: .8rem; background: transparent; border: 1px solid var(--border-strong); border-radius: var(--radius); }
 /* The whole header opens the panel, so hovering it lights the toggle, except while the
    pointer is on the Reset button, which has its own hover. */
-.alchemist-heading:hover:not(:has(.reset-button:hover)) .disclosure, .disclosure:focus-visible { color: var(--text); background: var(--raised); }
+.alchemist-heading:hover:not(:has(.ghost-button:hover)) .disclosure, .disclosure:focus-visible { color: var(--text); background: var(--raised); }
 
-/* Reset: a quiet borderless text button that only turns harmful-red on hover, so it reads
-   as secondary to the toggle and as a clearing action. */
-.reset-button { display: inline-flex; flex: none; align-items: center; gap: 5px; height: 28px; padding: 0 8px; cursor: pointer; color: var(--muted); font-weight: 600; font-size: .8rem; background: transparent; border: 1px solid transparent; border-radius: var(--radius); }
-.reset-button:hover { color: var(--harmful); background: var(--harmful-bg); }
-.reset-button:focus-visible { color: var(--harmful); outline: 1px solid var(--harmful-line); outline-offset: 1px; }
-.reset-icon { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+/* Ghost buttons: quiet borderless icon + text actions for panel headers (Reset, Import save,
+   Clear). Secondary to everything else until hovered; the danger variant turns red. */
+.ghost-button { display: inline-flex; flex: none; align-items: center; gap: 5px; height: 28px; padding: 0 8px; cursor: pointer; color: var(--muted); font-weight: 600; font-size: .8rem; white-space: nowrap; background: transparent; border: 1px solid transparent; border-radius: var(--radius); }
+.ghost-button:hover:not(:disabled) { color: var(--text); background: var(--overlay-hover); }
+.ghost-button:focus-visible { color: var(--text); outline: 1px solid var(--accent); outline-offset: 1px; }
+.ghost-button:disabled { cursor: not-allowed; opacity: .4; }
+.ghost-danger:hover:not(:disabled) { color: var(--harmful); background: var(--harmful-bg); }
+.ghost-danger:focus-visible { color: var(--harmful); outline-color: var(--harmful-line); }
+.button-icon { flex: none; width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 .disclosure:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
 .chevron { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
 .disclosure[aria-expanded="true"] .chevron { transform: rotate(180deg); }
@@ -264,7 +267,7 @@ h1 { margin: 0; font-family: var(--font-display); font-size: 1.15rem; font-weigh
 @media (max-width: 620px) {
   .alchemist-heading { flex-wrap: wrap; }
   .alchemist-summary { order: 3; flex-basis: 100%; }
-  .reset-button { margin-left: auto; }
+  #reset-alchemist { margin-left: auto; }
   .alchemist-groups { grid-template-columns: 1fr; }
   .setting-group + .setting-group { border-left: 0; border-top: 1px solid var(--border); }
 }
@@ -276,7 +279,17 @@ h2 { margin: 0; font-family: var(--font-label); font-size: .72rem; font-weight: 
 .muted { margin: 1px 0 0; color: var(--muted); font-size: .8rem; }
 
 /* controls */
-.inventory-filters { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; margin-top: 8px; }
+/* Inventory header: title and counts with two quiet actions, then search on its own row,
+   then source and "Only mine" side by side; a hairline separates it from the list. */
+.inventory-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; }
+.inventory-title h2 { white-space: nowrap; }
+.inventory-actions { display: flex; flex: none; gap: 2px; margin: 0 -4px 0 auto; }
+.inventory-filters { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; margin: 10px -10px 0; padding: 0 10px 10px; border-bottom: 1px solid var(--border); }
+.search-field { position: relative; grid-column: 1 / -1; display: flex; }
+.search-field .inventory-search { flex: 1; padding-left: 28px; }
+.search-icon { position: absolute; top: 50%; left: 9px; width: 13px; height: 13px; fill: none; stroke: var(--muted); stroke-width: 1.75; stroke-linecap: round; pointer-events: none; transform: translateY(-50%); }
+.inventory-filters .source-filter { max-width: none; }
+.owned-toggle { height: 28px; }
 .inventory-search, .source-filter, .recipe-size-filter {
   min-width: 0; height: 28px; padding: 0 8px; color: var(--text);
   background: var(--inset); border: 1px solid var(--border); border-radius: var(--radius);
@@ -467,7 +480,6 @@ h2 { margin: 0; font-family: var(--font-label); font-size: .72rem; font-weight: 
 .import-error { color: var(--harmful); overflow-wrap: anywhere; }
 #save-import-preview { display: grid; gap: 4px; max-height: 260px; overflow-y: auto; margin: 12px 0; padding: 0; list-style: none; }
 #save-import-preview li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 8px; border-bottom: 1px solid var(--border); }
-.inventory-panel .heading-actions { flex-wrap: wrap; justify-content: flex-end; }
 .modal-backdrop { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 16px; background: var(--backdrop); }
 .modal-backdrop[hidden] { display: none; }
 .confirm-modal { width: min(380px, 100%); padding: 16px; background: var(--raised); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-modal); }

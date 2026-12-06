@@ -91,7 +91,7 @@ function writeJson(key, value) {
 const clamp = (value, min, max) => Math.min(max, Math.max(min, Number.parseInt(value, 10) || 0));
 
 function loadInventory() {
-  const defaults = Object.fromEntries(INGREDIENTS.map((item) => [item.id, item.quantity]));
+  const defaults = Object.fromEntries(INGREDIENTS.map((item) => [item.id, 0]));
   const stored = readJson(STORAGE_KEY);
   if (!stored) return defaults;
   const known = Object.entries(stored).filter(([id, value]) => ingredientById.has(id) && Number.isFinite(Number(value)));
@@ -902,7 +902,7 @@ undoButton.addEventListener('click', undoBrew);
 /* ---------- clear inventory ---------- */
 
 function resetInventory() {
-  inventory = Object.fromEntries(INGREDIENTS.map((item) => [item.id, item.quantity]));
+  inventory = Object.fromEntries(INGREDIENTS.map((item) => [item.id, 0]));
   inventoryVersion += 1;
   brewHistory.length = 0;
   ingredientSearch.value = '';

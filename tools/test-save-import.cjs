@@ -85,9 +85,10 @@ function fixture({ compression = 0, extraPlugin, count = 22, extraType } = {}) {
     assert.equal(result.inventory.Garlic, 30);
     assert.equal(result.inventory.Wheat, 22);
     assert.equal(result.inventory.ccBGSSSE040_Mushroom01, 2);
-    assert.equal(Object.values(result.inventory).filter(count => count > 0).length, 91);
-    assert.deepEqual(result.skippedIngredients, ['Aloe Vera Leaves (2)']);
-    console.log('PASS public SE/AE fixture: 173 inventory records, 91 recognized ingredient types, Bee 12, Garlic 30, Wheat 22.');
+    assert.equal(result.inventory.AloeVeraLeaves, 2);
+    assert.equal(Object.values(result.inventory).filter(count => count > 0).length, 92);
+    assert.deepEqual(result.skippedIngredients, []);
+    console.log('PASS public SE/AE fixture: 173 inventory records, 92 recognized ingredient types, Bee 12, Garlic 30, Wheat 22, Aloe Vera Leaves 2.');
   }
   console.log('PASS raw/zlib/LZ4 saves, reviewed UI plugin, overhaul/unknown plugin rejection, malformed/truncated files, negative counts, and unsupported extra data.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

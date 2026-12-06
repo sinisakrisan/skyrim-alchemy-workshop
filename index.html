@@ -17,7 +17,7 @@
         if (['toxic', 'nordic', 'apothecary'].includes(theme)) document.documentElement.dataset.theme = theme;
       } catch { /* Storage blocked: keep the default theme. */ }
     </script>
-    <link rel="stylesheet" href="styles.css?v=18" />
+    <link rel="stylesheet" href="styles.css?v=20" />
   </head>
   <body>
     <main class="shell">
@@ -44,8 +44,8 @@
         <div class="alchemist-heading" id="alchemist-heading">
           <h2>My alchemist</h2>
           <span class="alchemist-summary" id="alchemist-summary"></span>
-          <button class="reset-button" id="reset-alchemist" type="button" title="Clear gear bonuses and perks, and return Alchemy skill to 15">
-            <svg class="reset-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.55" /><path d="M3 2.5v3h3" /></svg>
+          <button class="ghost-button ghost-danger" id="reset-alchemist" type="button" title="Clear gear bonuses and perks, and return Alchemy skill to 15">
+            <svg class="button-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.55" /><path d="M3 2.5v3h3" /></svg>
             Reset
           </button>
           <button class="disclosure" id="toggle-alchemist" type="button" aria-expanded="false" aria-controls="alchemist-body">
@@ -109,19 +109,28 @@
 
       <section class="workbench">
         <aside class="panel inventory-panel">
-          <div class="panel-heading">
-            <div>
+          <div class="inventory-head">
+            <div class="inventory-title">
               <h2>Ingredient inventory</h2>
               <p class="muted" id="inventory-summary"></p>
             </div>
-            <div class="heading-actions">
-              <button class="button button-secondary" id="import-save" type="button">Import save</button>
+            <div class="inventory-actions">
+              <button class="ghost-button" id="import-save" type="button" title="Read ingredient counts from a PC save file (.ess)">
+                <svg class="button-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v7" /><path d="M5 6.5l3 3 3-3" /><path d="M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2" /></svg>
+                Import save
+              </button>
               <input id="save-file" type="file" accept=".ess" hidden />
-              <button class="button button-danger" id="reset-inventory" type="button">Clear inventory</button>
+              <button class="ghost-button ghost-danger" id="reset-inventory" type="button" title="Set every ingredient count to 0">
+                <svg class="button-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10" /><path d="M6.5 4.5V3h3v1.5" /><path d="M4.5 4.5l.6 8.1a1 1 0 0 0 1 .9h3.8a1 1 0 0 0 1-.9l.6-8.1" /></svg>
+                Clear
+              </button>
             </div>
           </div>
           <div class="inventory-filters">
-            <input class="inventory-search" id="ingredient-search" type="search" placeholder="Name or effect…" autocomplete="off" />
+            <label class="search-field">
+              <svg class="search-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><path d="M10.5 10.5L14 14" /></svg>
+              <input class="inventory-search" id="ingredient-search" type="search" placeholder="Search name or effect…" autocomplete="off" aria-label="Search ingredients by name or effect" />
+            </label>
             <select class="source-filter" id="source-filter" aria-label="Filter ingredients by source">
               <option value="all">All sources</option>
               <option value="S">Base game</option>
@@ -133,9 +142,7 @@
               <option value="SS">Saints &amp; Seducers</option>
               <option value="AE">Other AE</option>
             </select>
-          </div>
-          <div class="recipe-filters">
-            <button class="filter-button" type="button" id="toggle-owned" aria-pressed="false">Only mine</button>
+            <button class="filter-button owned-toggle" type="button" id="toggle-owned" aria-pressed="false">Only mine</button>
           </div>
           <div class="ingredient-list" id="ingredient-list"></div>
         </aside>
@@ -245,12 +252,12 @@
       </ul>
     </dialog>
 
-    <script src="ingredient-data-global.js?v=1"></script>
-    <script src="ingredient-data-source.js?v=1"></script>
-    <script src="alchemy-effects.js?v=1"></script>
-    <script src="save-formids.js?v=1"></script>
-    <script src="save-import.js?v=1"></script>
-    <script src="app.js?v=16" defer></script>
+    <script src="ingredient-data-global.js?v=2"></script>
+    <script src="ingredient-data-source.js?v=2"></script>
+    <script src="alchemy-effects.js?v=2"></script>
+    <script src="save-formids.js?v=2"></script>
+    <script src="save-import.js?v=2"></script>
+    <script src="app.js?v=17" defer></script>
     <dialog class="save-import-dialog" id="save-import-dialog" aria-labelledby="save-import-title">
       <h2 id="save-import-title">Import inventory from a save</h2>
       <p id="save-import-summary" role="status"></p>

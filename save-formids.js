@@ -1,6 +1,7 @@
 // Ingredient FormIDs adapted from Alembic's MIT-licensed dataset.
 // See THIRD_PARTY_NOTICES.md. Keys use plugin filename and local FormID.
 window.SAVE_INGREDIENT_FORMS = [
+  ["_resourcepack.esl", 208, "AloeVeraLeaves"],
   ["ccbgssse040-advobgobs.esl", 2098, "ccBGSSSE040_Mushroom01"],
   ["ccedhsse002-splkntset.esl", 2141, "ccEDHSSE002_HumanHeart"],
   ["ccedhsse002-splkntset.esl", 2139, "ccEDHSSE002_CorruptedHumanHeart"],

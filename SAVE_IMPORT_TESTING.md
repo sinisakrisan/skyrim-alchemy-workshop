@@ -14,7 +14,7 @@ The following file was downloaded only to a temporary local directory for testin
 
 The save header identifies Maldric Vane, level 24, format version 12 and form version 78. Its plugin list contains the base masters and bundled official Anniversary content. Filenames were cross-checked against the [Wrye Bash SSE vanilla manifest](https://github.com/wrye-bash/wrye-bash/blob/dev/Mopy/bash/game/skyrimse/__init__.py).
 
-The source author reports Bee 12, Garlic 30 and Wheat 22 from the game. Our extraction matches these three independently reported counts. It parses 173 player inventory records and recognizes 91 ingredient types in our dataset. This includes two Steel-Blue Entoloma, identified using its UESP FormID. Two Aloe Vera Leaves are explicitly reported as excluded because this workshop does not have that ingredient. Counts for every other inventory item have not been independently checked in game.
+The source author reports Bee 12, Garlic 30 and Wheat 22 from the game. Our extraction matches these three independently reported counts. It parses 173 player inventory records and recognizes 92 ingredient types in our dataset. This includes two Steel-Blue Entoloma and two Aloe Vera Leaves, identified using their UESP FormIDs. Counts for every other inventory item have not been independently checked in game.
 
 After downloading that exact fixture, run `node tools/test-save-import.cjs /absolute/path/to/player.ess` to include the real-save assertions. The optional fixture checks are specific to that file.
 

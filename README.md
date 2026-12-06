@@ -32,7 +32,7 @@ The parser supports SE/AE save format 12, uncompressed, zlib and LZ4 bodies. It 
 
 Plugin compatibility uses exact official-content filenames, a small reviewed unrelated-plugin allowlist (currently SkyUI), and known alchemy/perk-overhaul names. Unknown plugins stop import for review. This is a compatibility gate, not an examination of installed `.esp`/`.esm` contents. Renamed, locally edited, or previously removed mods cannot be ruled out from the save's plugin list alone. Ordinary world, visual and interface mods can be reviewed without changing this workshop's alchemy rules.
 
-Aloe Vera Leaves from `_ResourcePack.esl` is outside the workshop's existing ingredient list and is explicitly reported as excluded. No ingredients, recipes or perk rules are added by importing a save.
+Aloe Vera Leaves from the official `_ResourcePack.esl` update are included in the workshop's ingredient list and save import. Import uses the workshop's existing ingredient definitions and standard Skyrim alchemy rules.
 
 Run the regression checks with `node tools/test-save-import.cjs`. Public real-save fixture provenance, verification and optional test instructions are in [SAVE_IMPORT_TESTING.md](SAVE_IMPORT_TESTING.md).
 

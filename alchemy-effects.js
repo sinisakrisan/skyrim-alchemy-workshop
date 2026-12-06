@@ -1578,5 +1578,11 @@ window.INGREDIENT_STRENGTHS = {
    5,
    60
   ]
+ },
+ "AloeVeraLeaves": {
+  "Damage Magicka": [
+   5,
+   0
+  ]
  }
 };
