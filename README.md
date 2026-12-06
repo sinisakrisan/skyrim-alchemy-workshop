@@ -10,7 +10,7 @@ The Workshop answers a practical question: **what can I brew with what I still h
 
 - Complete ingredient list covering base game, DLC, Fishing, Rare Curios, Saints & Seducers, and other Anniversary Edition content.
 - Alphabetical ingredient inventory with source badges, +/− steppers, an "Available" view for quantities above zero and a clear-inventory confirmation.
-- Search by ingredient name or effect, and filter ingredients by game/source category.
+- Search by ingredient name or effect, and combine filters for game/source, ingredient type and availability. All 188 ingredients have one of 11 types, covering plants, fungi, mosses and lichens, fish and aquatic creatures, butterflies and moths, other insects, eggs and roe, animal and creature parts, salts, magical remains, and processed substances.
 - **My alchemist:** expandable settings for Alchemy skill, Alchemist perk rank, Physician, Benefactor and Poisoner, plus separate ring, necklace, headgear and gloves bonuses with an automatic Fortify Alchemy total.
 - **What can be brewed:** every useful two- and three-ingredient potion and poison in your inventory, with each effect's strength and duration, the gold value, how many you can brew and the limiting ingredient. Filter by potion/poison, side effects, ingredient count or effect, and sort by value, batches or number of effects.
 - **Brew specific effects:** pick up to three effects to see which ingredients carry them and the best combinations, with recipes you can brew right now first.
@@ -43,6 +43,8 @@ Ingredient effects live in `ingredient-data-*.js`. Effect strengths (base cost, 
 ```sh
 node tools/build-alchemy-data.mjs
 ```
+
+Ingredient browsing categories are defined explicitly by ingredient ID in `ingredient-types.js`.
 
 Strength and value use the game formulas documented on UESP; numbers can differ from the game by 1 because of rounding. Mods that change alchemy (CACO, Requiem and similar) aren't accounted for.
 

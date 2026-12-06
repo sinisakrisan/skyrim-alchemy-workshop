@@ -1,0 +1,11 @@
+Use case: ads-marketing.
+Asset type: wide Nexus Mods banner for the independent fan-made browser tool Skyrim Alchemy Workshop.
+Create an original, polished cinematic fantasy banner with a very wide 3:1 composition, preferably 2400 by 800 pixels. Nordic-inspired mood matching the application's dark slate, antique brass and bone-white palette.
+Scene: a richly textured, realistic alchemist's wooden workbench inside a dim stone workshop, shallow depth of field and restrained warm candlelight against cool slate shadows. At the sides, a few beautifully crafted original glass potion bottles holding subdued emerald and ruby liquids, a small worn mortar and pestle, scattered dried herbs, botanical leaves and a mushroom. Bottles and herbs frame the typography and stay clear of the words. Carefully composed, premium editorial fantasy illustration with realistic materials, understated magical atmosphere, generous clean space and strong legibility at thumbnail size.
+Typography is the central focus: elegant carved serif lettering with restrained antique gold highlights, aligned in a coherent centered title block, large and crisp. Exact text:
+"SKYRIM"
+"ALCHEMY WORKSHOP"
+Below it in smaller highly readable bone-white lettering, exact text:
+"Turn your ingredients into your next advantage."
+Make ALCHEMY WORKSHOP the dominant title. Keep all text safely within the middle 80% of the banner and away from crop edges. Title must be fully readable, clean, correctly spelled and not obscured by smoke or props.
+All visual artwork should be newly invented generic alchemy imagery. Avoid reproducing any existing Skyrim screenshots, game UI, bottle models, game asset designs, official emblems or the Skyrim dragon logo. No Nexus logo, no Bethesda logo, no watermarks, no extra text, no feature badges, no interface panels. Opaque background.

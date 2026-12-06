@@ -1,4 +1,6 @@
 const INGREDIENTS = window.INGREDIENTS;
+const INGREDIENT_TYPES = window.INGREDIENT_TYPES;
+const ingredientTypeById = new Map(INGREDIENT_TYPES.flatMap((type) => type.ingredientIds.map((id) => [id, type])));
 const EFFECTS = window.ALCHEMY_EFFECTS;
 const STRENGTHS = window.INGREDIENT_STRENGTHS || {};
 
@@ -130,6 +132,7 @@ function loadUi() {
     noSide: Boolean(stored.noSide),
     sort: ['count', 'effects'].includes(stored.sort) ? stored.sort : 'value',
     ownedOnly: Boolean(stored.ownedOnly),
+    ingredientType: INGREDIENT_TYPES.some((type) => type.id === stored.ingredientType) ? stored.ingredientType : 'all',
     wanted: Array.isArray(stored.wanted) ? stored.wanted.filter((effect) => EFFECTS[effect]).slice(0, MAX_WANTED) : [],
     onlyMine: Boolean(stored.onlyMine),
     clean: stored.clean !== false,
@@ -288,12 +291,17 @@ function showStatus(message) {
 const undoButton = $('#undo-brew');
 const ingredientSearch = $('#ingredient-search');
 const sourceFilter = $('#source-filter');
+const typeFilter = $('#type-filter');
 const recipeSize = $('#recipe-size');
 const recipeEffect = $('#recipe-effect');
 const recipeSort = $('#recipe-sort');
 const resetModal = $('#reset-modal');
 
 function sourceLabel(source) { return SOURCE_LABELS[source] || source || 'BASE'; }
+function renderIngredientTypeIcon(id) {
+  const type = ingredientTypeById.get(id);
+  return `<svg class="ingredient-type-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${type.label}"><title>${type.label}</title>${window.INGREDIENT_TYPE_ICONS[type.id]}</svg>`;
+}
 function renderEffect(effect, extraClass = '') {
   const description = EFFECT_DESCRIPTIONS[effect] || 'An alchemical effect used by this ingredient.';
   return `<span class="effect-chip ${effectTone(effect)}${extraClass}" title="${description}" aria-label="${effect}: ${description}" tabindex="0">${effect}</span>`;
@@ -320,7 +328,7 @@ function renderRecipe(recipe) {
     const limiting = can > 0 && mixed && have === can;
     const classes = `ingredient-chip${limiting ? ' is-limiting' : ''}${have ? '' : ' is-missing'}`;
     return `<li class="${classes}"${limiting ? ' title="Limiting ingredient: runs out first"' : ''}>
-      <span class="ingredient-qty">1 ×</span>
+      ${renderIngredientTypeIcon(id)}<span class="ingredient-qty">1 ×</span>
       <span>${ingredientById.get(id).name}</span>
       <span class="ingredient-stock">${have ? `${have} in inventory` : 'not in inventory'}${limiting ? '<span class="visually-hidden">, limiting</span>' : ''}</span>
     </li>`;
@@ -368,14 +376,15 @@ function renderInventory() {
   const visible = SORTED_INGREDIENTS.filter((ingredient) => {
     const matchesSource = source === 'all' || ingredient.source === source || (source === 'SS' && ingredient.source === 'CUR+SS');
     const haystack = `${ingredient.name} ${ingredient.effects.join(' ')}`.toLocaleLowerCase();
-    return matchesSource && (!ui.ownedOnly || inventory[ingredient.id] > 0) && (!query || haystack.includes(query));
+    const matchesType = ui.ingredientType === 'all' || ingredientTypeById.get(ingredient.id).id === ui.ingredientType;
+    return matchesSource && matchesType && (!ui.ownedOnly || inventory[ingredient.id] > 0) && (!query || haystack.includes(query));
   });
-  const empty = ui.ownedOnly && !kinds ? 'Your inventory is empty. Turn off “Available” and add ingredients with +.' : 'No ingredients match this search and source filter.';
+  const empty = ui.ownedOnly && !kinds ? 'Your inventory is empty. Turn off “Available” and add ingredients with +.' : 'No ingredients match your search and filters.';
   ingredientList.innerHTML = visible.length ? visible.map((ingredient) => {
     const quantity = inventory[ingredient.id] || 0;
     return `
     <div class="ingredient-row${quantity > 0 ? ' is-owned' : ''}">
-      <span><span class="ingredient-name">${ingredient.name}</span><span class="source-badge">${sourceLabel(ingredient.source)}</span><span class="ingredient-effects">${ingredient.effects.map((effect) => renderEffect(effect, wanted.has(effect) ? ' is-wanted' : '')).join('')}</span></span>
+      <span><span class="ingredient-heading">${renderIngredientTypeIcon(ingredient.id)}<span class="ingredient-name">${ingredient.name}</span><span class="source-badge">${sourceLabel(ingredient.source)}</span></span><span class="ingredient-effects">${ingredient.effects.map((effect) => renderEffect(effect, wanted.has(effect) ? ' is-wanted' : '')).join('')}</span></span>
       <span class="quantity-control">
         <button class="step-button" type="button" data-step="-1" data-target="${ingredient.id}" aria-label="Remove one ${ingredient.name}"${quantity === 0 ? ' disabled' : ''}>−</button>
         <input type="number" min="0" step="1" value="${quantity}" data-ingredient="${ingredient.id}" aria-label="${ingredient.name} quantity">
@@ -546,7 +555,7 @@ function renderFindPane({ keepPage = false } = {}) {
     return `<div class="holder-group"><h3><span class="${effectTone(effect)}">${effect}</span> · ${holders.length} ${ui.onlyMine ? 'available ' : ''}ingredient${holders.length === 1 ? '' : 's'}</h3>
       <ul class="recipe-ingredients" role="list">${holders.map((ingredient) => {
         const have = inventory[ingredient.id] || 0;
-        return `<li class="ingredient-chip${have ? '' : ' is-missing'}"><span>${ingredient.name}</span><span class="ingredient-stock">${have ? `${have} in inventory` : 'not in inventory'}</span></li>`;
+        return `<li class="ingredient-chip${have ? '' : ' is-missing'}">${renderIngredientTypeIcon(ingredient.id)}<span>${ingredient.name}</span><span class="ingredient-stock">${have ? `${have} in inventory` : 'not in inventory'}</span></li>`;
       }).join('')}</ul></div>`;
   }).join('');
   findResults = findRecipes();
@@ -640,6 +649,7 @@ function normalizeSettings(s) {
 }
 
 const skillInput = $('#set-skill');
+const skillButtons = [...document.querySelectorAll('[data-skill-step]')];
 const rankInputs = [...document.querySelectorAll('#set-alchemist input')];
 const perkInputs = Object.fromEntries(PERK_KEYS.map((key) => [key, $(`#set-${key}`)]));
 const gearInputs = Object.fromEntries(GEAR_SLOTS.map((slot) => [slot, $(`#set-${slot}`)]));
@@ -685,6 +695,9 @@ function syncSettingInputs() {
   skillInput.classList.toggle('is-locked', minimum > SKILL_RANGE.min);
   skillInput.setAttribute('aria-valuetext', minimum > SKILL_RANGE.min ? `${settings.skill}, at least ${minimum} for your perks` : String(settings.skill));
   $('#set-skill-value').textContent = settings.skill;
+  skillButtons.forEach((button) => {
+    button.disabled = Number(button.dataset.skillStep) < 0 ? settings.skill <= minimum : settings.skill >= SKILL_RANGE.max;
+  });
   $('#skill-lock').textContent = minimum > SKILL_RANGE.min ? `Perks need ${minimum}+` : '';
 
   for (const input of rankInputs) {
@@ -722,6 +735,9 @@ function applySettings(next) {
 
 // The slider snaps back to the lowest skill your perks allow.
 skillInput.addEventListener('input', () => applySettings({ ...settings, skill: Number(skillInput.value) }));
+skillButtons.forEach((button) => button.addEventListener('click', () => {
+  applySettings({ ...settings, skill: settings.skill + Number(button.dataset.skillStep) });
+}));
 // A rank fills the skill bar up to the level it needs.
 rankInputs.forEach((input) => input.addEventListener('change', () => {
   const alchemist = Number(input.value);
@@ -766,6 +782,11 @@ ingredientList.addEventListener('click', (event) => {
 });
 ingredientSearch.addEventListener('input', renderInventory);
 sourceFilter.addEventListener('change', renderInventory);
+typeFilter.addEventListener('change', () => {
+  ui.ingredientType = typeFilter.value;
+  saveUi();
+  renderInventory();
+});
 
 function bindToggle(button, key, after) {
   const sync = () => {
@@ -908,6 +929,9 @@ function resetInventory() {
   brewHistory.length = 0;
   ingredientSearch.value = '';
   sourceFilter.value = 'all';
+  ui.ingredientType = 'all';
+  typeFilter.value = 'all';
+  saveUi();
   saveInventory();
   render();
   showStatus('Inventory cleared.');
@@ -1022,6 +1046,8 @@ themeSelect.addEventListener('change', () => {
 /* ---------- start ---------- */
 
 const recipeEffects = [...new Set(INGREDIENTS.flatMap((ingredient) => ingredient.effects))].sort((a, b) => a.localeCompare(b));
+typeFilter.replaceChildren(new Option('All types', 'all'), ...INGREDIENT_TYPES.map((type) => new Option(type.label, type.id)));
+typeFilter.value = ui.ingredientType;
 recipeEffect.replaceChildren(new Option('All effects', ''), ...recipeEffects.map((effect) => new Option(effect, effect)));
 recipeSort.value = ui.sort;
 syncKindButtons();

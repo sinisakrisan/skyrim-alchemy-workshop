@@ -17,7 +17,7 @@
         if (['toxic', 'nordic', 'apothecary'].includes(theme)) document.documentElement.dataset.theme = theme;
       } catch { /* Storage blocked: keep the default theme. */ }
     </script>
-    <link rel="stylesheet" href="styles.css?v=20" />
+    <link rel="stylesheet" href="styles.css?v=22" />
   </head>
   <body>
     <main class="shell">
@@ -59,7 +59,11 @@
           <section class="setting-group" aria-labelledby="skill-label">
             <div class="group-head">
               <h3 class="group-label" id="skill-label">Alchemy skill</h3>
-              <output class="group-value" id="set-skill-value" for="set-skill"></output>
+              <div class="skill-adjust" role="group" aria-label="Adjust Alchemy skill">
+                <button class="step-button" type="button" data-skill-step="-1" aria-label="Decrease Alchemy skill by one">−</button>
+                <output class="group-value" id="set-skill-value" for="set-skill"></output>
+                <button class="step-button" type="button" data-skill-step="1" aria-label="Increase Alchemy skill by one">+</button>
+              </div>
             </div>
             <input class="skill-slider" type="range" id="set-skill" min="15" max="100" step="1" aria-labelledby="skill-label" />
             <div class="slider-scale"><span>15</span><span class="skill-lock" id="skill-lock"></span><span>100</span></div>
@@ -143,6 +147,9 @@
               <option value="AE">Other AE</option>
             </select>
             <button class="filter-button owned-toggle" type="button" id="toggle-owned" aria-pressed="false" title="Show only ingredients with a quantity greater than zero">Available</button>
+            <select class="source-filter" id="type-filter" aria-label="Filter ingredients by type">
+              <option value="all">All types</option>
+            </select>
           </div>
           <div class="ingredient-list" id="ingredient-list"></div>
         </aside>
@@ -241,7 +248,7 @@
       <p>Select <b>Edit</b> in My alchemist and set your Alchemy skill, Alchemist perk rank, Physician, Benefactor and Poisoner. Skill and perk requirements are enforced automatically. Enter the Fortify Alchemy percentage for your ring, necklace, headgear and gloves. The total is calculated automatically, and strength and value update right away.</p>
       <h3>2. Fill your inventory</h3>
       <p>Find each ingredient you carry and adjust its quantity with <b>+</b> and <b>−</b>, or type the number. If you play on PC, you can also use <b>Import save</b> to read ingredient counts from a supported save file. See the import limitations below.</p>
-      <p>The <b>Available</b> filter shows only ingredients with a quantity greater than zero. Your inventory is saved in this browser.</p>
+      <p>Use <b>All sources</b> to filter by game or expansion, and <b>All types</b> to browse categories such as plants, fungi, fish and salts. The <b>Available</b> filter shows only ingredients with a quantity greater than zero. These filters work together. Your inventory is saved in this browser.</p>
       <h3>3. What can be brewed</h3>
       <p>This view shows the potions and poisons you can make with your inventory, sorted by value by default. Each card shows the ingredients needed, the strength of every effect, how many you can brew, and any <b>limiting ingredient</b>, which determines how many batches your inventory can make.</p>
       <p>Brew a recipe in the game, then choose the same quantity here and press <b>Brew</b>. The workshop deducts the ingredients and recalculates your recipes, helping you keep track as you play.</p>
@@ -264,10 +271,12 @@
 
     <script src="ingredient-data-global.js?v=2"></script>
     <script src="ingredient-data-source.js?v=2"></script>
+    <script src="ingredient-types.js?v=1"></script>
+    <script src="ingredient-type-icons.js?v=1"></script>
     <script src="alchemy-effects.js?v=2"></script>
     <script src="save-formids.js?v=2"></script>
     <script src="save-import.js?v=2"></script>
-    <script src="app.js?v=18" defer></script>
+    <script src="app.js?v=20" defer></script>
     <dialog class="save-import-dialog" id="save-import-dialog" aria-labelledby="save-import-title">
       <h2 id="save-import-title">Import inventory from a save</h2>
       <p id="save-import-summary" role="status"></p>
@@ -284,7 +293,7 @@
       <section class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="reset-title" aria-describedby="reset-description">
         <p class="modal-kicker">Destructive action</p>
         <h2 id="reset-title">Clear your inventory?</h2>
-        <p id="reset-description">This sets every ingredient count to 0, clears your search and source filter, and removes the undo state. Your alchemist settings are kept.</p>
+        <p id="reset-description">This sets every ingredient count to 0, clears your search, source and type filters, and removes the undo state. Your alchemist settings are kept.</p>
         <div class="modal-actions">
           <button class="button button-secondary" id="cancel-reset" type="button">Cancel</button>
           <button class="button button-danger" id="confirm-reset" type="button">Yes, clear inventory</button>
