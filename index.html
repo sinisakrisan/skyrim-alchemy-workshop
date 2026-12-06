@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="nordic">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -17,7 +17,7 @@
         if (['toxic', 'nordic', 'apothecary'].includes(theme)) document.documentElement.dataset.theme = theme;
       } catch { /* Storage blocked: keep the default theme. */ }
     </script>
-    <link rel="stylesheet" href="styles.css?v=14" />
+    <link rel="stylesheet" href="styles.css?v=16" />
   </head>
   <body>
     <main class="shell">
@@ -32,52 +32,86 @@
             <button class="tab" type="button" role="tab" id="tab-find" aria-controls="pane-find" aria-selected="false">Brew what I need</button>
           </div>
           <select class="recipe-size-filter theme-select" id="theme-select" aria-label="Theme">
-            <option value="toxic">Toxic</option>
             <option value="nordic">Nordic</option>
+            <option value="toxic">GnomCGI</option>
             <option value="apothecary">Apothecary</option>
           </select>
           <button class="button button-secondary" id="help-open" type="button">How to use</button>
         </nav>
       </header>
 
-      <details class="panel alchemist" id="alchemist">
-        <summary><h2>My alchemist</h2> <span class="muted" id="alchemist-summary"></span></summary>
-        <div class="alchemist-grid">
-          <label class="setting setting-skill">Alchemy skill
-            <input type="range" id="set-skill" min="15" max="100" step="1" />
-            <output id="set-skill-value" for="set-skill"></output>
-          </label>
-          <label class="setting">Alchemist perk
-            <select id="set-alchemist">
-              <option value="0">none</option>
-              <option value="1">1/5 (+20%)</option>
-              <option value="2">2/5 (+40%)</option>
-              <option value="3">3/5 (+60%)</option>
-              <option value="4">4/5 (+80%)</option>
-              <option value="5">5/5 (+100%)</option>
-            </select>
-          </label>
-          <label class="setting check" title="Restore Health, Magicka and Stamina are 25% stronger"><input type="checkbox" id="set-physician" /> Physician</label>
-          <label class="setting check" title="Beneficial effects in potions are 25% stronger"><input type="checkbox" id="set-benefactor" /> Benefactor</label>
-          <label class="setting check" title="Harmful effects in poisons are 25% stronger"><input type="checkbox" id="set-poisoner" /> Poisoner</label>
-          <label class="setting check" title="Potions have no harmful effects and poisons no beneficial ones"><input type="checkbox" id="set-purity" /> Purity</label>
-          <label class="setting">Fortify Alchemy
-            <span class="suffix-input"><input type="number" id="set-fortify" min="0" max="500" step="1" inputmode="numeric" />%</span>
-          </label>
+      <section class="panel alchemist" id="alchemist" aria-label="My alchemist">
+        <div class="alchemist-heading" id="alchemist-heading">
+          <h2>My alchemist</h2>
+          <span class="alchemist-summary" id="alchemist-summary"></span>
+          <button class="disclosure" id="toggle-alchemist" type="button" aria-expanded="false" aria-controls="alchemist-body">
+            <span class="disclosure-label">Edit</span>
+            <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
+          </button>
         </div>
-        <p class="muted alchemist-note">Fortify Alchemy is the total from your worn gear and active potions or blessings.</p>
-      </details>
+        <div class="alchemist-body" id="alchemist-body" inert>
+        <div class="alchemist-content">
+        <div class="alchemist-groups">
+          <section class="setting-group" aria-labelledby="skill-label">
+            <div class="group-head">
+              <h3 class="group-label" id="skill-label">Alchemy skill</h3>
+              <output class="group-value" id="set-skill-value" for="set-skill"></output>
+            </div>
+            <input class="skill-slider" type="range" id="set-skill" min="15" max="100" step="1" aria-labelledby="skill-label" />
+            <div class="slider-scale"><span>15</span><span class="skill-lock" id="skill-lock"></span><span>100</span></div>
+          </section>
+
+          <section class="setting-group" aria-labelledby="rank-label">
+            <div class="group-head">
+              <h3 class="group-label" id="rank-label">Alchemist perk</h3>
+              <span class="group-value" id="alchemist-bonus"></span>
+            </div>
+            <div class="rank-picker" id="set-alchemist" role="radiogroup" aria-labelledby="rank-label">
+              <label title="No Alchemist perk"><input type="radio" name="alchemist-rank" value="0" /><span>0</span></label>
+              <label title="Rank 1 · +20% · any skill"><input type="radio" name="alchemist-rank" value="1" /><span>1</span></label>
+              <label title="Rank 2 · +40% · needs Alchemy 20"><input type="radio" name="alchemist-rank" value="2" /><span>2</span></label>
+              <label title="Rank 3 · +60% · needs Alchemy 40"><input type="radio" name="alchemist-rank" value="3" /><span>3</span></label>
+              <label title="Rank 4 · +80% · needs Alchemy 60"><input type="radio" name="alchemist-rank" value="4" /><span>4</span></label>
+              <label title="Rank 5 · +100% · needs Alchemy 80"><input type="radio" name="alchemist-rank" value="5" /><span>5</span></label>
+            </div>
+            <p class="group-hint">Picking a rank raises your skill to what it needs.</p>
+          </section>
+
+          <section class="setting-group" aria-labelledby="perks-label">
+            <div class="group-head"><h3 class="group-label" id="perks-label">Other perks</h3></div>
+            <div class="perk-list">
+              <label class="perk"><input type="checkbox" id="set-physician" /><span class="perk-name">Physician</span><span class="perk-note" id="note-physician"></span></label>
+              <label class="perk"><input type="checkbox" id="set-benefactor" /><span class="perk-name">Benefactor</span><span class="perk-note" id="note-benefactor"></span></label>
+              <label class="perk"><input type="checkbox" id="set-poisoner" /><span class="perk-name">Poisoner</span><span class="perk-note" id="note-poisoner"></span></label>
+            </div>
+          </section>
+
+          <section class="setting-group" aria-labelledby="gear-label">
+            <div class="group-head">
+              <h3 class="group-label" id="gear-label">Fortify Alchemy gear</h3>
+              <output class="group-value" id="gear-total" for="set-ring set-necklace set-head set-gloves">+0%</output>
+            </div>
+            <div class="gear-grid">
+              <label class="gear-slot">Ring <span class="suffix-input"><input type="number" id="set-ring" min="0" max="500" step="1" inputmode="numeric" />%</span></label>
+              <label class="gear-slot">Necklace <span class="suffix-input"><input type="number" id="set-necklace" min="0" max="500" step="1" inputmode="numeric" />%</span></label>
+              <label class="gear-slot">Head <span class="suffix-input"><input type="number" id="set-head" min="0" max="500" step="1" inputmode="numeric" />%</span></label>
+              <label class="gear-slot">Gloves <span class="suffix-input"><input type="number" id="set-gloves" min="0" max="500" step="1" inputmode="numeric" />%</span></label>
+            </div>
+          </section>
+        </div>
+        </div>
+        </div>
+      </section>
 
       <section class="workbench">
         <aside class="panel inventory-panel">
           <div class="panel-heading">
             <div>
-              <h2>Ingredient bag</h2>
+              <h2>Ingredient inventory</h2>
               <p class="muted" id="inventory-summary"></p>
             </div>
             <div class="heading-actions">
-              <button class="button button-secondary" id="undo-brew" type="button" disabled title="Put back the ingredients of your last brew">Undo brew</button>
-              <button class="button button-danger" id="reset-inventory" type="button">Clear bag</button>
+              <button class="button button-danger" id="reset-inventory" type="button">Clear inventory</button>
             </div>
           </div>
           <div class="inventory-filters">
@@ -101,25 +135,31 @@
         </aside>
 
         <section class="panel recipes-panel" id="pane-brew" role="tabpanel" aria-labelledby="tab-brew" aria-live="polite">
-          <div class="panel-heading">
+          <div class="panel-heading brew-heading">
             <div>
               <h2>What you can brew</h2>
               <p class="muted" id="recipe-summary"></p>
             </div>
+            <div class="recipe-kind-filters" role="group" aria-label="Recipe filters">
+              <button class="filter-button active" type="button" data-recipe-kind="all" aria-pressed="true">All</button>
+              <button class="filter-button" type="button" data-recipe-kind="potion" aria-pressed="false">Potions</button>
+              <button class="filter-button" type="button" data-recipe-kind="poison" aria-pressed="false">Poisons</button>
+              <button class="filter-button" type="button" id="toggle-side-effects" aria-pressed="false" title="Show only potions without harmful effects and poisons without beneficial effects">Purity</button>
+            </div>
+            <div class="undo-controls" id="undo-controls">
+              <button class="button button-secondary" id="undo-brew" type="button" disabled aria-describedby="undo-hint" title="Undo the most recent brew. Up to 20 brews are kept this visit.">Undo brew</button>
+              <span class="undo-hint" id="undo-hint">Last 20 brews · 0 available</span>
+            </div>
           </div>
-          <div class="recipe-filters" role="group" aria-label="Recipe filters">
-            <button class="filter-button active" type="button" data-recipe-kind="all">All</button>
-            <button class="filter-button" type="button" data-recipe-kind="potion">Potions</button>
-            <button class="filter-button" type="button" data-recipe-kind="poison">Poisons</button>
-            <button class="filter-button" type="button" id="toggle-side-effects" aria-pressed="false" title="Hide potions with a harmful effect and poisons with a beneficial one">No side effects</button>
+          <div class="recipe-filter-row">
             <select class="recipe-size-filter" id="recipe-size" aria-label="Filter recipes by ingredient count">
               <option value="">Any ingredient count</option>
               <option value="2">2 ingredients</option>
               <option value="3">3 ingredients</option>
             </select>
-          </div>
-          <div class="recipe-filters">
-            <input class="inventory-search recipe-search" id="recipe-search" type="search" placeholder="Filter by effect…" autocomplete="off" />
+            <select class="recipe-size-filter" id="recipe-effect" aria-label="Filter recipes by effect">
+              <option value="">All effects</option>
+            </select>
             <select class="recipe-size-filter" id="recipe-sort" aria-label="Sort recipes">
               <option value="value">Most valuable first</option>
               <option value="count">Most batches first</option>
@@ -127,7 +167,7 @@
             </select>
           </div>
           <p class="recipe-legend">
-            <span class="ingredient-chip is-limiting" aria-hidden="true">Wheat <span class="ingredient-stock">1 in bag</span></span>
+            <span class="ingredient-chip is-limiting" aria-hidden="true">Wheat <span class="ingredient-stock">1 in inventory</span></span>
             <span><strong>Limiting ingredient</strong>: you have the fewest of it, so it decides how many you can brew. Add more of it to brew more.</span>
           </p>
           <div class="recalc-banner" id="recalc-banner" hidden><span class="spinner" aria-hidden="true"></span>Recalculating recipes…</div>
@@ -167,18 +207,18 @@
         <h2 id="help-title">How to use</h2>
         <button class="button button-secondary" id="help-close" type="button">Close</button>
       </div>
-      <p>A Skyrim alchemy calculator made for console players: you keep your bag up to date by hand, and it shows what you can brew and how strong and valuable each potion is.</p>
-      <h3>1. Fill your bag</h3>
-      <p>Find each ingredient you carry and set its count with <b>+</b> and <b>−</b>, or type the number. <b>Only mine</b> hides everything you don't have. Your bag is saved in this browser.</p>
+      <p>A Skyrim alchemy calculator made for console players: you keep your inventory up to date by hand, and it shows what you can brew and how strong and valuable each potion is.</p>
+      <h3>1. Fill your inventory</h3>
+      <p>Find each ingredient you carry and set its count with <b>+</b> and <b>−</b>, or type the number. <b>Only mine</b> hides everything you don't have. Your inventory is saved in this browser.</p>
       <h3>2. Set up your alchemist</h3>
-      <p>Open <b>My alchemist</b> and set your Alchemy skill, Alchemist perk rank, Physician, Benefactor, Poisoner and Purity. Add <b>Fortify Alchemy</b> if you wear alchemy gear or drank a Fortify Alchemy potion; enter the total percent. Strength and value update right away.</p>
+      <p>Expand <b>My alchemist</b> and set your Alchemy skill, Alchemist perk rank, Physician, Benefactor and Poisoner. Enter the Fortify Alchemy percentage for your ring, necklace, headgear and gloves. The total is calculated automatically, and strength and value update right away.</p>
       <h3>3. What can I brew</h3>
-      <p>Every potion and poison your bag can make, most valuable first. Each card shows what goes in the cauldron (one of each per potion), the strength of every effect, how many you can brew, and the <b>limiting ingredient</b> outlined in amber, the one you'll run out of first. Pick how many to brew and press <b>Brew</b> to take the ingredients out of your bag; <b>Undo</b> puts them back.</p>
+      <p>Every potion and poison your inventory can make, most valuable first. Each card shows what goes in the cauldron (one of each per potion), the strength of every effect, how many you can brew, and the <b>limiting ingredient</b> outlined in amber, the one you'll run out of first. Pick how many to brew and press <b>Brew</b> to take the ingredients out of your inventory. <b>Undo brew</b> restores the ingredients from your most recent brew. You can undo up to the last 20 brews during this visit, newest first. Clearing the inventory clears this history.</p>
       <h3>4. Brew what I need</h3>
       <p>Pick up to three effects. You'll see which ingredients carry each one and the best combinations, with recipes you can brew right now first. Ingredients you don't have are dimmed. <b>No stronger extra effects</b> hides recipes where an effect you didn't ask for is the strongest one, since that effect would name the potion and could turn it into a poison.</p>
       <h3>Good to know</h3>
       <ul>
-        <li>The strongest effect decides whether you get a potion or a poison. A harmful effect in a potion (or a beneficial one in a poison) is a side effect. Purity removes those.</li>
+        <li>The strongest effect decides whether you get a potion or a poison. A harmful effect in a potion (or a beneficial one in a poison) is a side effect. The Purity filter shows only recipes without side effects.</li>
         <li>Numbers can differ from the game by 1 because of rounding.</li>
         <li>Mods that change alchemy (CACO, Requiem and similar) aren't accounted for.</li>
       </ul>
@@ -187,15 +227,15 @@
     <script src="ingredient-data-global.js?v=1"></script>
     <script src="ingredient-data-source.js?v=1"></script>
     <script src="alchemy-effects.js?v=1"></script>
-    <script src="app.js?v=14" defer></script>
+    <script src="app.js?v=16" defer></script>
     <div class="modal-backdrop" id="reset-modal" hidden>
       <section class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="reset-title" aria-describedby="reset-description">
         <p class="modal-kicker">Destructive action</p>
-        <h2 id="reset-title">Clear your bag?</h2>
+        <h2 id="reset-title">Clear your inventory?</h2>
         <p id="reset-description">This sets every ingredient count to 0, clears your search and source filter, and removes the undo state. Your alchemist settings are kept.</p>
         <div class="modal-actions">
           <button class="button button-secondary" id="cancel-reset" type="button">Cancel</button>
-          <button class="button button-danger" id="confirm-reset" type="button">Yes, clear bag</button>
+          <button class="button button-danger" id="confirm-reset" type="button">Yes, clear inventory</button>
         </div>
       </section>
     </div>

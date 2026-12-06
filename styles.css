@@ -4,7 +4,7 @@
    A theme is a set of values for them on <html data-theme="…">.
    ========================================================================== */
 
-/* Toxic (default): dark swamp green with an amber accent. */
+/* GnomCGI: dark swamp green with an amber accent, in tribute to the original tool. */
 :root,
 :root[data-theme="toxic"] {
   color-scheme: dark;
@@ -37,7 +37,7 @@
   --beneficial-bg: #8fd18a1a;
   --harmful: #f0707c;
   --harmful-bg: #f0707c1a;
-  --harmful-line: #f0707c55;   /* outline of the Clear bag button */
+  --harmful-line: #f0707c55;   /* outline of the Clear inventory button */
   --harmful-ink: #26090e;      /* text on a solid harmful button */
 
   /* Overlays and depth */
@@ -57,7 +57,7 @@
   --font-body: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: var(--font-body);  /* title and recipe names */
   --font-label: var(--font-body);    /* small uppercase section labels */
-  --font-size: 14px;
+  --font-size: 15px;
   --display-transform: none;
   --display-tracking: -.01em;
 }
@@ -165,22 +165,98 @@ h1 { margin: 0; font-family: var(--font-display); font-size: 1.15rem; font-weigh
 
 /* my alchemist */
 .alchemist { margin-bottom: 10px; padding: 0; }
-.alchemist summary { display: flex; align-items: baseline; gap: 10px; padding: 8px 10px; cursor: pointer; list-style: none; }
-.alchemist summary::-webkit-details-marker { display: none; }
-.alchemist summary::before { content: "▸"; color: var(--muted); font-size: .75rem; transition: transform .15s; }
-.alchemist[open] summary::before { transform: rotate(90deg); }
-.alchemist summary .muted { margin: 0; }
-.alchemist-grid { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 2px 10px 0 28px; }
-.setting { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: .85rem; }
-.setting select, .suffix-input input { height: 26px; padding: 0 6px; color: var(--text); background: var(--inset); border: 1px solid var(--border); border-radius: var(--radius); }
-.setting select:focus, .suffix-input input:focus { outline: 0; border-color: var(--accent); }
-.setting-skill input[type="range"] { width: 160px; accent-color: var(--accent); }
-.setting-skill output { min-width: 26px; color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
-.setting.check { gap: 6px; cursor: pointer; }
-.setting.check input { margin: 0; accent-color: var(--accent); }
-.suffix-input { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); }
-.suffix-input input { width: 58px; text-align: right; }
-.alchemist-note { padding: 6px 10px 10px 28px; font-size: .75rem; }
+.alchemist-heading { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 8px 8px 12px; cursor: pointer; }
+.alchemist-heading h2 { flex: none; }
+.alchemist-summary { display: flex; flex: 1; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.summary-chip { padding: 2px 7px; color: var(--muted); background: var(--inset); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: .75rem; white-space: nowrap; }
+.summary-chip b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Disclosure toggle: a label and a chevron that turns over when open. */
+.disclosure { display: inline-flex; flex: none; align-items: center; gap: 6px; height: 28px; padding: 0 8px 0 10px; cursor: pointer; color: var(--muted); font-weight: 600; font-size: .8rem; background: transparent; border: 1px solid var(--border-strong); border-radius: var(--radius); }
+.alchemist-heading:hover .disclosure, .disclosure:focus-visible { color: var(--text); background: var(--raised); }
+.disclosure:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
+.chevron { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
+.disclosure[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+
+.alchemist-body { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows .25s ease, opacity .25s ease, visibility .25s; }
+.alchemist.is-open .alchemist-body { grid-template-rows: 1fr; opacity: 1; visibility: visible; }
+.alchemist-content { min-height: 0; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .alchemist-body, .chevron { transition: none; } }
+
+/* Four groups side by side, divided by hairlines. */
+.alchemist-groups { display: grid; grid-template-columns: minmax(200px, 1.15fr) minmax(190px, 1fr) minmax(240px, 1.3fr) minmax(210px, 1fr); border-top: 1px solid var(--border); }
+.setting-group { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 12px 14px 14px; }
+.setting-group + .setting-group { border-left: 1px solid var(--border); }
+.group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-height: 22px; }
+.group-label { margin: 0; color: var(--muted); font-family: var(--font-label); font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.group-value { color: var(--accent); font-size: 1.15rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.group-hint { margin: 0; color: var(--muted); font-size: .75rem; }
+
+/* Skill slider: the track fills to the value; the part your perks lock is hatched. */
+.skill-slider {
+  --thumb: 16px;
+  --p: 0;
+  --lock: 0;
+  --fill-at: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--p));
+  --lock-at: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--lock));
+  --track-fill: linear-gradient(to right, var(--accent) 0 var(--fill-at), var(--inset) var(--fill-at));
+  --track-lock: repeating-linear-gradient(135deg, color-mix(in srgb, var(--panel) 60%, transparent) 0 3px, transparent 3px 6px);
+  width: 100%; height: 20px; margin: 0; cursor: pointer; background: transparent; -webkit-appearance: none; appearance: none;
+}
+.skill-slider::-webkit-slider-runnable-track { height: 6px; background: var(--track-fill); border-radius: 999px; box-shadow: inset 0 0 0 1px var(--border); }
+.skill-slider::-moz-range-track { height: 6px; background: var(--track-fill); border-radius: 999px; box-shadow: inset 0 0 0 1px var(--border); }
+.skill-slider.is-locked::-webkit-slider-runnable-track { background: var(--track-lock) 0 0 / var(--lock-at) 100% no-repeat, var(--track-fill); }
+.skill-slider.is-locked::-moz-range-track { background: var(--track-lock) 0 0 / var(--lock-at) 100% no-repeat, var(--track-fill); }
+.skill-slider::-webkit-slider-thumb { width: var(--thumb); height: var(--thumb); margin-top: -5px; background: var(--accent); border: 3px solid var(--panel); border-radius: 50%; box-shadow: 0 0 0 1px var(--accent); -webkit-appearance: none; appearance: none; }
+.skill-slider::-moz-range-thumb { width: 10px; height: 10px; background: var(--accent); border: 3px solid var(--panel); border-radius: 50%; box-shadow: 0 0 0 1px var(--accent); }
+.skill-slider:focus { outline: 0; }
+.skill-slider:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 1px var(--accent), 0 0 0 5px var(--accent-soft); }
+.skill-slider:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 1px var(--accent), 0 0 0 5px var(--accent-soft); }
+.slider-scale { display: flex; justify-content: space-between; gap: 8px; margin-top: -4px; color: var(--muted); font-size: .7rem; font-variant-numeric: tabular-nums; }
+.skill-lock { color: var(--accent); }
+
+/* Alchemist rank: six segments, filled up to the chosen rank. */
+.rank-picker { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; padding: 3px; background: var(--inset); border: 1px solid var(--border); border-radius: var(--radius); }
+.rank-picker label { position: relative; cursor: pointer; }
+.rank-picker input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.rank-picker span { display: grid; place-items: center; height: 26px; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; border-radius: var(--radius-sm); }
+.rank-picker label:hover span { color: var(--text); background: var(--overlay-hover); }
+.rank-picker .is-reached span { color: var(--accent); background: var(--accent-soft); }
+.rank-picker input:checked + span { color: var(--accent-ink); background: var(--accent); }
+.rank-picker input:focus-visible + span { outline: 1px solid var(--accent); outline-offset: 1px; }
+
+/* Perks: one row each, with its effect or what it still needs. */
+.perk-list { display: grid; gap: 2px; }
+.perk { display: grid; grid-template-columns: auto auto 1fr; align-items: baseline; gap: 2px 8px; padding: 5px 6px; cursor: pointer; border-radius: var(--radius-sm); }
+.perk:hover { background: var(--overlay-hover); }
+.perk input { align-self: center; margin: 0; cursor: pointer; accent-color: var(--accent); }
+.perk-name { color: var(--text); font-weight: 600; font-size: .85rem; }
+.perk-note { color: var(--muted); font-size: .72rem; }
+.perk.is-locked { cursor: not-allowed; }
+.perk.is-locked:hover { background: transparent; }
+.perk.is-locked input { cursor: not-allowed; }
+.perk.is-locked .perk-name { color: var(--muted); }
+.perk.is-locked .perk-note { color: var(--harmful); }
+
+/* Fortify Alchemy gear: a 2 × 2 grid of slots. */
+.gear-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; }
+.gear-slot { display: flex; align-items: center; justify-content: space-between; gap: 6px; color: var(--text); font-size: .8rem; }
+.suffix-input { display: inline-flex; align-items: center; gap: 3px; color: var(--muted); font-size: .8rem; }
+.suffix-input input { width: 52px; height: 26px; padding: 0 6px; color: var(--text); text-align: right; font-variant-numeric: tabular-nums; background: var(--inset); border: 1px solid var(--border); border-radius: var(--radius); }
+.suffix-input input:focus { outline: 0; border-color: var(--accent); }
+
+@media (max-width: 1100px) {
+  .alchemist-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .setting-group:nth-child(3) { border-left: 0; }
+  .setting-group:nth-child(n + 3) { border-top: 1px solid var(--border); }
+}
+@media (max-width: 620px) {
+  .alchemist-heading { flex-wrap: wrap; }
+  .alchemist-summary { order: 3; flex-basis: 100%; }
+  .disclosure { margin-left: auto; }
+  .alchemist-groups { grid-template-columns: 1fr; }
+  .setting-group + .setting-group { border-left: 0; border-top: 1px solid var(--border); }
+}
 .workbench { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 10px; align-items: start; }
 .panel { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; }
 .inventory-panel { position: sticky; top: 10px; max-height: calc(100vh - 20px); display: flex; flex-direction: column; }
@@ -203,9 +279,19 @@ h2 { margin: 0; font-family: var(--font-label); font-size: .72rem; font-weight: 
 }
 .filter-button:hover { color: var(--text); border-color: var(--border-strong); }
 .filter-button.active { color: var(--accent); background: var(--accent-soft); border-color: var(--accent); }
+.brew-heading { flex-wrap: wrap; }
+.recipe-kind-filters { display: flex; flex-wrap: wrap; gap: 3px; padding: 4px; margin-left: auto; background: var(--inset); border-radius: var(--radius); }
+.recipe-kind-filters .filter-button { border: 0; border-radius: var(--radius-sm); }
+.recipe-kind-filters .filter-button:hover { color: var(--text); background: var(--raised); }
+.recipe-kind-filters .filter-button.active { color: var(--inset); background: var(--text); font-weight: 600; }
+:root:not([data-theme]) .recipe-kind-filters .filter-button.active,
+:root[data-theme="toxic"] .recipe-kind-filters .filter-button.active { color: #17251c; background: #91aa8e; }
+.recipe-kind-filters .filter-button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.recipe-kind-filters #toggle-side-effects { margin-left: 3px; }
+.recipe-filter-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.recipe-filter-row .recipe-size-filter { width: 100%; margin-left: 0; }
 .recipe-size-filter { height: 26px; margin-left: auto; }
 .theme-select { margin-left: 0; }
-.recipe-search { flex: 1 1 200px; height: 26px; }
 
 .button { height: 26px; padding: 0 10px; cursor: pointer; font-weight: 600; border: 1px solid transparent; border-radius: var(--radius); }
 .button-primary { background: var(--accent); color: var(--accent-ink); }
@@ -223,7 +309,7 @@ h2 { margin: 0; font-family: var(--font-label); font-size: .72rem; font-weight: 
 @keyframes spin { to { transform: rotate(360deg); } }
 .recipe-list.is-recalculating { opacity: .4; }
 
-/* ingredient bag */
+/* ingredient inventory */
 .ingredient-list { display: block; margin-top: 8px; overflow-y: auto; min-height: 0; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
 .ingredient-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; padding: 6px 6px 6px 4px; border-bottom: 1px solid var(--border); border-left: 2px solid transparent; }
 .ingredient-row:hover { background: var(--panel-hover); }
@@ -333,7 +419,9 @@ h2 { margin: 0; font-family: var(--font-label); font-size: .72rem; font-weight: 
 .recipe-legend .ingredient-chip { flex: none; }
 .recipe-legend strong { color: var(--accent); font-weight: 600; }
 .recipes-panel:has(.recipe-list .empty-state) .recipe-legend { display: none; }
-.brew-controls { grid-area: ctl; display: flex; align-items: center; gap: 6px; }
+.brew-controls { grid-area: ctl; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.undo-controls { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; margin-left: auto; }
+.undo-hint { color: var(--muted); font-size: .72rem; }
 .recipe-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
 .pages { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
 .pages[hidden] { display: none; }

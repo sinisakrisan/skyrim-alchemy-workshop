@@ -7,6 +7,9 @@ const SETTINGS_KEY = 'skyrim-alchemy-workshop-alchemist';
 const UI_KEY = 'skyrim-alchemy-workshop-ui';
 const PER_PAGE_OPTIONS = [10, 20, 30, 40, 50];
 const MAX_WANTED = 3;
+const MAX_BREW_HISTORY = 20;
+const GEAR_SLOTS = ['ring', 'necklace', 'head', 'gloves'];
+const ALCHEMIST_SKILL_MINIMUMS = [15, 15, 20, 40, 60, 80];
 const RESTORE_EFFECTS = new Set(['Restore Health', 'Restore Magicka', 'Restore Stamina']);
 const ingredientById = new Map(INGREDIENTS.map((ingredient) => [ingredient.id, ingredient]));
 const SORTED_INGREDIENTS = [...INGREDIENTS].sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
@@ -96,16 +99,26 @@ function loadInventory() {
 }
 function saveInventory() { writeJson(STORAGE_KEY, inventory); }
 
+function perkMinimumSkill(alchemist, physician, benefactor, poisoner) {
+  return Math.max(ALCHEMIST_SKILL_MINIMUMS[alchemist], physician ? 20 : 15, benefactor || poisoner ? 30 : 15);
+}
+
 function loadSettings() {
   const stored = readJson(SETTINGS_KEY) || {};
+  const benefactor = Boolean(stored.benefactor);
+  const poisoner = Boolean(stored.poisoner);
+  const physician = Boolean(stored.physician) || benefactor || poisoner;
+  const alchemist = Math.max(physician ? 1 : 0, clamp(stored.alchemist ?? 0, 0, 5));
+  const gear = Object.fromEntries(GEAR_SLOTS.map((slot) => [slot,
+    clamp(stored.gear?.[slot] ?? (slot === 'ring' && !stored.gear ? stored.fortify : 0), 0, 500)]));
   return {
-    skill: clamp(stored.skill ?? 15, 15, 100),
-    alchemist: clamp(stored.alchemist ?? 0, 0, 5),
-    fortify: clamp(stored.fortify ?? 0, 0, 500),
-    physician: Boolean(stored.physician),
-    benefactor: Boolean(stored.benefactor),
-    poisoner: Boolean(stored.poisoner),
-    purity: Boolean(stored.purity),
+    skill: clamp(stored.skill ?? 15, perkMinimumSkill(alchemist, physician, benefactor, poisoner), 100),
+    alchemist,
+    gear,
+    fortify: Object.values(gear).reduce((total, value) => total + value, 0),
+    physician,
+    benefactor,
+    poisoner,
   };
 }
 
@@ -128,7 +141,7 @@ function saveUi() { writeJson(UI_KEY, ui); }
 let inventory = loadInventory();
 let settings = loadSettings();
 let ui = loadUi();
-let lastBrew = null;
+const brewHistory = [];
 let recalculating = false;
 let recipePage = 0;
 let findPage = 0;
@@ -190,7 +203,6 @@ function brewResult(ids) {
   effects.sort((a, b) => b.value - a.value);
   // The strongest effect names the brew and makes it a potion or a poison.
   const poison = isHarmful(effects[0].effect);
-  if (settings.purity) effects = effects.filter((x) => isHarmful(x.effect) === poison);
   const factor = powerFactor();
   const final = effects.map((x) => {
     const harmful = isHarmful(x.effect);
@@ -209,7 +221,7 @@ function brewResult(ids) {
 
 /* ---------- combinations ---------- */
 
-// Effect sets as 64-bit masks (two 32-bit halves) so combination checks stay fast with a full bag.
+// Effect sets as 64-bit masks (two 32-bit halves) so combination checks stay fast with a full inventory.
 const EFFECT_BIT = new Map(Object.keys(EFFECTS).map((effect, index) => [effect, index]));
 const MASKS = new Map(INGREDIENTS.map((ingredient) => {
   const mask = [0, 0];
@@ -271,7 +283,7 @@ const undoButton = $('#undo-brew');
 const ingredientSearch = $('#ingredient-search');
 const sourceFilter = $('#source-filter');
 const recipeSize = $('#recipe-size');
-const recipeSearch = $('#recipe-search');
+const recipeEffect = $('#recipe-effect');
 const recipeSort = $('#recipe-sort');
 const resetModal = $('#reset-modal');
 
@@ -304,7 +316,7 @@ function renderRecipe(recipe) {
     return `<li class="${classes}"${limiting ? ' title="Limiting ingredient: runs out first"' : ''}>
       <span class="ingredient-qty">1 ×</span>
       <span>${ingredientById.get(id).name}</span>
-      <span class="ingredient-stock">${have ? `${have} in bag` : 'not in bag'}${limiting ? '<span class="visually-hidden">, limiting</span>' : ''}</span>
+      <span class="ingredient-stock">${have ? `${have} in inventory` : 'not in inventory'}${limiting ? '<span class="visually-hidden">, limiting</span>' : ''}</span>
     </li>`;
   }).join('');
   const lines = recipe.effects.map((x) => `<li class="${effectTone(x.effect)}" title="${describeStrength(x)}">
@@ -338,12 +350,12 @@ function remember(recipes) {
   return recipes;
 }
 
-/* ---------- ingredient bag ---------- */
+/* ---------- ingredient inventory ---------- */
 
-function renderBag() {
+function renderInventory() {
   const kinds = INGREDIENTS.filter((ingredient) => inventory[ingredient.id] > 0).length;
   const total = Object.values(inventory).reduce((sum, value) => sum + value, 0);
-  $('#inventory-summary').textContent = kinds ? `${kinds} ${kinds === 1 ? 'kind' : 'kinds'} · ${total} ${total === 1 ? 'item' : 'items'}` : 'Your bag is empty';
+  $('#inventory-summary').textContent = kinds ? `${kinds} ${kinds === 1 ? 'kind' : 'kinds'} · ${total} ${total === 1 ? 'item' : 'items'}` : 'Your inventory is empty';
   const query = ingredientSearch.value.trim().toLocaleLowerCase();
   const source = sourceFilter.value;
   const wanted = ui.tab === 'find' ? new Set(ui.wanted) : new Set();
@@ -352,7 +364,7 @@ function renderBag() {
     const haystack = `${ingredient.name} ${ingredient.effects.join(' ')}`.toLocaleLowerCase();
     return matchesSource && (!ui.ownedOnly || inventory[ingredient.id] > 0) && (!query || haystack.includes(query));
   });
-  const empty = ui.ownedOnly && !kinds ? 'Your bag is empty. Turn off “Only mine” and add ingredients with +.' : 'No ingredients match this search and source filter.';
+  const empty = ui.ownedOnly && !kinds ? 'Your inventory is empty. Turn off “Only mine” and add ingredients with +.' : 'No ingredients match this search and source filter.';
   ingredientList.innerHTML = visible.length ? visible.map((ingredient) => {
     const quantity = inventory[ingredient.id] || 0;
     return `
@@ -371,20 +383,20 @@ function renderBag() {
 
 function renderBrewPane({ keepPage = false } = {}) {
   const size = Number(recipeSize.value);
-  const query = recipeSearch.value.trim().toLocaleLowerCase();
+  const effect = recipeEffect.value;
   const all = brewableRecipes();
   visibleRecipes = all.filter((recipe) => (ui.kind === 'all' || (ui.kind === 'poison') === recipe.poison)
     && (!ui.noSide || !recipe.sideEffects)
     && (!size || recipe.ids.length === size)
-    && (!query || recipe.effects.some((x) => x.effect.toLocaleLowerCase().includes(query))));
+    && (!effect || recipe.effects.some((x) => x.effect === effect)));
   const byValue = (a, b) => b.value - a.value;
   if (ui.sort === 'count') visibleRecipes.sort((a, b) => batches(b) - batches(a) || byValue(a, b));
   else if (ui.sort === 'effects') visibleRecipes.sort((a, b) => b.effects.length - a.effects.length || byValue(a, b));
   else visibleRecipes.sort(byValue);
   const kinds = INGREDIENTS.filter((ingredient) => inventory[ingredient.id] > 0).length;
-  $('#recipe-summary').textContent = kinds < 2 ? 'Add at least two ingredients to your bag.'
+  $('#recipe-summary').textContent = kinds < 2 ? 'Add at least two ingredients to your inventory.'
     : visibleRecipes.length ? `${visibleRecipes.length} recipe${visibleRecipes.length === 1 ? '' : 's'} you can brew right now` : 'No recipes match the current filters.';
-  // Brewing or editing the bag keeps your page; a new filter or sort starts again from page 1.
+  // Brewing or editing the inventory keeps your page; a new filter or sort starts again from page 1.
   recipePage = keepPage ? Math.min(recipePage, pageCount(visibleRecipes.length, ui.perPage) - 1) : 0;
   renderRecipePage();
 }
@@ -395,7 +407,7 @@ function renderRecipePage() {
   const page = remember(visibleRecipes.slice(start, end));
   const kinds = INGREDIENTS.filter((ingredient) => inventory[ingredient.id] > 0).length;
   recipeList.innerHTML = page.length ? page.map(renderRecipe).join('')
-    : `<div class="empty-state">${kinds < 2 ? 'Add at least two ingredients to your bag, and every potion they make shows up here.' : 'No brewable recipes match your filters.'}</div>`;
+    : `<div class="empty-state">${kinds < 2 ? 'Add at least two ingredients to your inventory, and every potion they make shows up here.' : 'No brewable recipes match your filters.'}</div>`;
   renderPagination($('#recipe-pagination'), recipePage, visibleRecipes.length, ui.perPage);
 }
 
@@ -527,7 +539,7 @@ function renderFindPane({ keepPage = false } = {}) {
     return `<div class="holder-group"><h3><span class="${effectTone(effect)}">${effect}</span> · ${holders.length} ingredient${holders.length === 1 ? '' : 's'}</h3>
       <ul class="recipe-ingredients" role="list">${holders.map((ingredient) => {
         const have = inventory[ingredient.id] || 0;
-        return `<li class="ingredient-chip${have ? '' : ' is-missing'}"><span>${ingredient.name}</span><span class="ingredient-stock">${have ? `${have} in bag` : 'not in bag'}</span></li>`;
+        return `<li class="ingredient-chip${have ? '' : ' is-missing'}"><span>${ingredient.name}</span><span class="ingredient-stock">${have ? `${have} in inventory` : 'not in inventory'}</span></li>`;
       }).join('')}</ul></div>`;
   }).join('');
   findResults = findRecipes();
@@ -541,7 +553,7 @@ function renderFindPage() {
   const start = findPage * ui.perPage;
   const shown = remember(findResults.slice(start, start + ui.perPage));
   findList.innerHTML = shown.length ? shown.map(renderRecipe).join('')
-    : `<div class="empty-state">${ui.onlyMine ? 'You can’t brew this from what’s in your bag. Turn off “Only my ingredients” to see what’s missing.' : 'These effects can’t be combined in one potion.'}</div>`;
+    : `<div class="empty-state">${ui.onlyMine ? 'You can’t brew this from what’s in your inventory. Turn off “Only my ingredients” to see what’s missing.' : 'These effects can’t be combined in one potion.'}</div>`;
   renderPagination($('#find-pagination'), findPage, findResults.length, ui.perPage);
 }
 
@@ -550,10 +562,12 @@ function renderFindPage() {
 function renderActivePane() {
   renderedRecipes = new Map();
   if (ui.tab === 'find') renderFindPane({ keepPage: true }); else renderBrewPane({ keepPage: true });
-  undoButton.disabled = recalculating || !lastBrew;
+  const panel = ui.tab === 'find' ? $('#pane-find') : $('#pane-brew');
+  panel.querySelector('.panel-heading').append($('#undo-controls'));
+  syncUndoButtons();
 }
 function render() {
-  renderBag();
+  renderInventory();
   renderActivePane();
 }
 
@@ -569,7 +583,12 @@ function setRecalculating(value) {
   recipeList.classList.toggle('is-recalculating', value);
   findList.classList.toggle('is-recalculating', value);
   document.querySelectorAll('.brew-button').forEach((button) => { button.disabled = value; });
-  undoButton.disabled = value || !lastBrew;
+  syncUndoButtons();
+}
+
+function syncUndoButtons() {
+  undoButton.disabled = recalculating || !brewHistory.length;
+  $('#undo-hint').textContent = `Last 20 brews · ${brewHistory.length} available`;
 }
 
 /* ---------- tabs ---------- */
@@ -588,51 +607,125 @@ $('#tab-find').addEventListener('click', () => setTab('find'));
 
 /* ---------- My alchemist ---------- */
 
-const settingInputs = {
-  skill: $('#set-skill'), alchemist: $('#set-alchemist'), fortify: $('#set-fortify'),
-  physician: $('#set-physician'), benefactor: $('#set-benefactor'), poisoner: $('#set-poisoner'), purity: $('#set-purity'),
+// Each perk past Alchemist needs a skill level and the perk before it in the tree. A perk whose
+// requirements aren't met can't be picked; the slider can't drop below what chosen perks need.
+const PERKS = {
+  physician: { skill: 20, needs: 'Alchemist 1', met: (s) => s.alchemist >= 1, effect: '+25% Restore Health, Magicka and Stamina' },
+  benefactor: { skill: 30, needs: 'Physician', met: (s) => s.physician, effect: '+25% beneficial effects in potions' },
+  poisoner: { skill: 30, needs: 'Physician', met: (s) => s.physician, effect: '+25% harmful effects in poisons' },
 };
+const PERK_KEYS = Object.keys(PERKS);
+const SKILL_RANGE = { min: 15, max: 100 };
+
+function missingRequirements(key, s) {
+  const perk = PERKS[key];
+  return [s.skill < perk.skill ? `Alchemy ${perk.skill}` : '', perk.met(s) ? '' : perk.needs].filter(Boolean);
+}
+// Drop perks whose prerequisites went away (a lower Alchemist rank, Physician unticked), then
+// keep the skill at or above what the remaining perks need.
+function normalizeSettings(s) {
+  const next = { ...s };
+  if (next.alchemist < 1) next.physician = false;
+  if (!next.physician) { next.benefactor = false; next.poisoner = false; }
+  next.skill = clamp(next.skill, perkMinimumSkill(next.alchemist, next.physician, next.benefactor, next.poisoner), SKILL_RANGE.max);
+  next.fortify = Object.values(next.gear).reduce((total, value) => total + value, 0);
+  return next;
+}
+
+const skillInput = $('#set-skill');
+const rankInputs = [...document.querySelectorAll('#set-alchemist input')];
+const perkInputs = Object.fromEntries(PERK_KEYS.map((key) => [key, $(`#set-${key}`)]));
+const gearInputs = Object.fromEntries(GEAR_SLOTS.map((slot) => [slot, $(`#set-${slot}`)]));
+
+function setAlchemistOpen(open) {
+  $('#toggle-alchemist').setAttribute('aria-expanded', String(open));
+  $('#toggle-alchemist .disclosure-label').textContent = open ? 'Done' : 'Edit';
+  $('#alchemist').classList.toggle('is-open', open);
+  $('#alchemist-body').inert = !open;
+}
+$('#alchemist-heading').addEventListener('click', () => {
+  setAlchemistOpen($('#toggle-alchemist').getAttribute('aria-expanded') !== 'true');
+});
+
 function alchemistSummary() {
-  const perks = ['physician', 'benefactor', 'poisoner', 'purity'].filter((key) => settings[key]).map((key) => key[0].toUpperCase() + key.slice(1));
-  return [`skill ${settings.skill}`, `Alchemist ${settings.alchemist}/5`, ...perks, settings.fortify ? `+${settings.fortify}% Fortify Alchemy` : ''].filter(Boolean).join(', ');
+  const chip = (label, value) => `<span class="summary-chip">${label}${value == null ? '' : ` <b>${value}</b>`}</span>`;
+  return [
+    chip('Skill', settings.skill),
+    chip('Alchemist', `${settings.alchemist}/5`),
+    ...PERK_KEYS.filter((key) => settings[key]).map((key) => chip(key[0].toUpperCase() + key.slice(1))),
+    settings.fortify ? chip('Fortify', `+${settings.fortify}%`) : '',
+  ].join('');
 }
+const skillPosition = (skill) => (skill - SKILL_RANGE.min) / (SKILL_RANGE.max - SKILL_RANGE.min);
+
 function syncSettingInputs() {
-  settingInputs.skill.value = settings.skill;
-  settingInputs.alchemist.value = settings.alchemist;
-  settingInputs.fortify.value = settings.fortify;
-  for (const key of ['physician', 'benefactor', 'poisoner', 'purity']) settingInputs[key].checked = settings[key];
+  const minimum = perkMinimumSkill(settings.alchemist, settings.physician, settings.benefactor, settings.poisoner);
+  skillInput.value = settings.skill;
+  skillInput.style.setProperty('--p', skillPosition(settings.skill));
+  skillInput.style.setProperty('--lock', skillPosition(minimum));
+  skillInput.classList.toggle('is-locked', minimum > SKILL_RANGE.min);
+  skillInput.setAttribute('aria-valuetext', minimum > SKILL_RANGE.min ? `${settings.skill}, at least ${minimum} for your perks` : String(settings.skill));
   $('#set-skill-value').textContent = settings.skill;
-  $('#alchemist-summary').textContent = alchemistSummary();
+  $('#skill-lock').textContent = minimum > SKILL_RANGE.min ? `Perks need ${minimum}+` : '';
+
+  for (const input of rankInputs) {
+    const rank = Number(input.value);
+    input.checked = rank === settings.alchemist;
+    input.parentElement.classList.toggle('is-reached', rank > 0 && rank <= settings.alchemist);
+  }
+  $('#alchemist-bonus').textContent = settings.alchemist ? `+${settings.alchemist * 20}%` : 'none';
+
+  for (const key of PERK_KEYS) {
+    const missing = missingRequirements(key, settings);
+    const input = perkInputs[key];
+    input.checked = settings[key];
+    input.disabled = missing.length > 0 && !settings[key];
+    input.closest('.perk').classList.toggle('is-locked', input.disabled);
+    const note = $(`#note-${key}`);
+    note.textContent = input.disabled ? `Needs ${missing.join(' and ')}` : PERKS[key].effect;
+  }
+
+  for (const slot of GEAR_SLOTS) {
+    if (document.activeElement !== gearInputs[slot]) gearInputs[slot].value = settings.gear[slot];
+  }
+  $('#gear-total').textContent = `+${settings.fortify}%`;
+  $('#alchemist-summary').innerHTML = alchemistSummary();
 }
-function readSettingInputs() {
-  settings = {
-    skill: clamp(settingInputs.skill.value, 15, 100),
-    alchemist: clamp(settingInputs.alchemist.value, 0, 5),
-    fortify: clamp(settingInputs.fortify.value, 0, 500),
-    physician: settingInputs.physician.checked,
-    benefactor: settingInputs.benefactor.checked,
-    poisoner: settingInputs.poisoner.checked,
-    purity: settingInputs.purity.checked,
-  };
+
+function applySettings(next) {
+  settings = normalizeSettings(next);
   writeJson(SETTINGS_KEY, settings);
-  $('#set-skill-value').textContent = settings.skill;
-  $('#alchemist-summary').textContent = alchemistSummary();
+  syncSettingInputs();
   strengthCache = new Map();
   settingsVersion += 1;
   scheduleRender();
 }
-Object.values(settingInputs).forEach((input) => input.addEventListener('input', readSettingInputs));
-settingInputs.fortify.addEventListener('change', () => { settingInputs.fortify.value = settings.fortify; });
 
-/* ---------- bag events ---------- */
+// The slider snaps back to the lowest skill your perks allow.
+skillInput.addEventListener('input', () => applySettings({ ...settings, skill: Number(skillInput.value) }));
+// A rank fills the skill bar up to the level it needs.
+rankInputs.forEach((input) => input.addEventListener('change', () => {
+  const alchemist = Number(input.value);
+  applySettings({ ...settings, alchemist, skill: Math.max(settings.skill, ALCHEMIST_SKILL_MINIMUMS[alchemist]) });
+}));
+PERK_KEYS.forEach((key) => perkInputs[key].addEventListener('change', () => {
+  applySettings({ ...settings, [key]: perkInputs[key].checked });
+}));
+GEAR_SLOTS.forEach((slot) => {
+  gearInputs[slot].addEventListener('input', () => {
+    applySettings({ ...settings, gear: { ...settings.gear, [slot]: clamp(gearInputs[slot].value, 0, 500) } });
+  });
+  gearInputs[slot].addEventListener('change', () => { gearInputs[slot].value = settings.gear[slot]; });
+});
+
+/* ---------- inventory events ---------- */
 
 function setIngredientQuantity(id, value, refocus) {
   inventory[id] = Math.max(0, Number.parseInt(value, 10) || 0);
   inventoryVersion += 1;
-  lastBrew = null;
   saveInventory();
   const scroll = ingredientList.scrollTop;
-  renderBag();
+  renderInventory();
   ingredientList.scrollTop = scroll;
   if (refocus) ingredientList.querySelector(refocus.replace('{id}', CSS.escape(id)))?.focus();
   scheduleRender();
@@ -652,8 +745,8 @@ ingredientList.addEventListener('click', (event) => {
   const selector = next > 0 ? `[data-target="{id}"][data-step="${button.dataset.step}"]` : '[data-target="{id}"][data-step="1"]';
   setIngredientQuantity(id, next, selector);
 });
-ingredientSearch.addEventListener('input', renderBag);
-sourceFilter.addEventListener('change', renderBag);
+ingredientSearch.addEventListener('input', renderInventory);
+sourceFilter.addEventListener('change', renderInventory);
 
 function bindToggle(button, key, after) {
   const sync = () => {
@@ -663,7 +756,7 @@ function bindToggle(button, key, after) {
   sync();
   button.addEventListener('click', () => { ui[key] = !ui[key]; sync(); saveUi(); after(); });
 }
-bindToggle($('#toggle-owned'), 'ownedOnly', renderBag);
+bindToggle($('#toggle-owned'), 'ownedOnly', renderInventory);
 bindToggle($('#toggle-side-effects'), 'noSide', () => renderBrewPane());
 bindToggle($('#toggle-only-mine'), 'onlyMine', () => renderFindPane());
 bindToggle($('#toggle-clean'), 'clean', () => renderFindPane());
@@ -671,7 +764,11 @@ bindToggle($('#toggle-clean'), 'clean', () => renderFindPane());
 /* ---------- brew pane events ---------- */
 
 function syncKindButtons() {
-  document.querySelectorAll('[data-recipe-kind]').forEach((item) => item.classList.toggle('active', item.dataset.recipeKind === ui.kind));
+  document.querySelectorAll('[data-recipe-kind]').forEach((item) => {
+    const active = item.dataset.recipeKind === ui.kind;
+    item.classList.toggle('active', active);
+    item.setAttribute('aria-pressed', String(active));
+  });
 }
 document.querySelectorAll('[data-recipe-kind]').forEach((button) => {
   button.addEventListener('click', () => {
@@ -682,7 +779,7 @@ document.querySelectorAll('[data-recipe-kind]').forEach((button) => {
   });
 });
 recipeSize.addEventListener('change', () => renderBrewPane());
-recipeSearch.addEventListener('input', () => renderBrewPane());
+recipeEffect.addEventListener('change', () => renderBrewPane());
 recipeSort.addEventListener('change', () => { ui.sort = recipeSort.value; saveUi(); renderBrewPane(); });
 bindPagination($('#recipe-pagination'), recipeList, () => recipePage, (page) => { recipePage = page; renderRecipePage(); });
 
@@ -708,7 +805,7 @@ bindPagination($('#find-pagination'), findList, () => findPage, (page) => { find
 
 /* ---------- brewing ---------- */
 
-// Clamp a recipe's brew quantity to 1..what the bag can make, and sync the stepper buttons.
+// Clamp a recipe's brew quantity to 1..what the inventory can make, and sync the stepper buttons.
 function setBrewQuantity(input, value) {
   const max = Number(input.max) || 1;
   const quantity = Math.min(max, Math.max(1, Number.parseInt(value, 10) || 1));
@@ -732,9 +829,9 @@ function brew(recipeId, requestedQuantity = 1) {
       statusMessage.textContent = 'This recipe is no longer brewable.';
       return;
     }
-    const previous = { ...inventory };
     recipe.ids.forEach((id) => { inventory[id] -= quantity; });
-    lastBrew = previous;
+    brewHistory.push({ ids: [...recipe.ids], quantity });
+    if (brewHistory.length > MAX_BREW_HISTORY) brewHistory.shift();
     inventoryVersion += 1;
     saveInventory();
     render();
@@ -763,37 +860,38 @@ function onRecipeChange(event) {
   list.addEventListener('change', onRecipeChange);
 });
 
-undoButton.addEventListener('click', () => {
-  if (!lastBrew || recalculating) return;
-  const previous = lastBrew;
+function undoBrew() {
+  if (!brewHistory.length || recalculating) return;
+  const previous = brewHistory[brewHistory.length - 1];
   setRecalculating(true);
   statusMessage.textContent = 'Recalculating recipes…';
   window.setTimeout(() => {
-    if (lastBrew !== previous) {
+    if (brewHistory[brewHistory.length - 1] !== previous) {
       setRecalculating(false);
       return;
     }
-    inventory = previous;
-    lastBrew = null;
+    previous.ids.forEach((id) => { inventory[id] += previous.quantity; });
+    brewHistory.pop();
     inventoryVersion += 1;
     saveInventory();
     render();
     setRecalculating(false);
-    statusMessage.textContent = 'Last brew undone.';
+    statusMessage.textContent = `Last brew undone. ${brewHistory.length} ${brewHistory.length === 1 ? 'brew' : 'brews'} left to undo.`;
   }, 280);
-});
+}
+undoButton.addEventListener('click', undoBrew);
 
-/* ---------- clear bag ---------- */
+/* ---------- clear inventory ---------- */
 
 function resetInventory() {
   inventory = Object.fromEntries(INGREDIENTS.map((item) => [item.id, item.quantity]));
   inventoryVersion += 1;
-  lastBrew = null;
+  brewHistory.length = 0;
   ingredientSearch.value = '';
   sourceFilter.value = 'all';
   saveInventory();
   render();
-  statusMessage.textContent = 'Bag cleared.';
+  statusMessage.textContent = 'Inventory cleared.';
 }
 $('#reset-inventory').addEventListener('click', () => {
   resetModal.hidden = false;
@@ -814,7 +912,7 @@ help.addEventListener('click', (event) => { if (event.target === help) help.clos
 
 const THEME_KEY = 'skyrim-alchemy-workshop-theme';
 const themeSelect = $('#theme-select');
-themeSelect.value = document.documentElement.dataset.theme || 'toxic';
+themeSelect.value = document.documentElement.dataset.theme || 'nordic';
 themeSelect.addEventListener('change', () => {
   document.documentElement.dataset.theme = themeSelect.value;
   try { localStorage.setItem(THEME_KEY, themeSelect.value); } catch { /* Storage blocked: theme lasts this visit. */ }
@@ -822,6 +920,8 @@ themeSelect.addEventListener('change', () => {
 
 /* ---------- start ---------- */
 
+const recipeEffects = [...new Set(INGREDIENTS.flatMap((ingredient) => ingredient.effects))].sort((a, b) => a.localeCompare(b));
+recipeEffect.replaceChildren(new Option('All effects', ''), ...recipeEffects.map((effect) => new Option(effect, effect)));
 recipeSort.value = ui.sort;
 syncKindButtons();
 syncSettingInputs();

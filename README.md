@@ -9,19 +9,19 @@ A standalone, browser-based Skyrim alchemy inventory workshop.
 The Workshop answers a practical question: **what can I brew with what I still have in my inventory?**
 
 - Complete ingredient list covering base game, DLC, Fishing, Rare Curios, Saints & Seducers, and other Anniversary Edition content.
-- Alphabetical ingredient bag with source badges, +/− steppers, an "Only mine" view and a clear-bag confirmation.
+- Alphabetical ingredient inventory with source badges, +/− steppers, an "Only mine" view and a clear-inventory confirmation.
 - Search by ingredient name or effect, and filter ingredients by game/source category.
-- **My alchemist:** Alchemy skill, Alchemist perk rank, Physician, Benefactor, Poisoner, Purity and Fortify Alchemy gear.
-- **What can I brew:** every useful two- and three-ingredient potion and poison in your bag, with each effect's strength and duration, the gold value, how many you can brew and the limiting ingredient. Filter by potion/poison, side effects, ingredient count or effect, and sort by value, batches or number of effects.
+- **My alchemist:** expandable settings for Alchemy skill, Alchemist perk rank, Physician, Benefactor and Poisoner, plus separate ring, necklace, headgear and gloves bonuses with an automatic Fortify Alchemy total.
+- **What can I brew:** every useful two- and three-ingredient potion and poison in your inventory, with each effect's strength and duration, the gold value, how many you can brew and the limiting ingredient. Filter by potion/poison, side effects, ingredient count or effect, and sort by value, batches or number of effects.
 - **Brew what I need:** pick up to three effects to see which ingredients carry them and the best combinations, with recipes you can brew right now first.
-- Brew a chosen quantity; ingredients are deducted and recipes recalculated live, with one-step undo.
-- Persistent bag, settings and view saved in the browser.
+- Brew a chosen quantity; ingredients are deducted and recipes recalculated live. Undo up to the last 20 brews during your visit, including after manual inventory edits. Clearing the inventory clears brew history.
+- Persistent inventory, settings and view saved in the browser.
 - Plain-language tooltips for every alchemy effect and a "How to use" guide.
 - Responsive static site hosted on GitHub Pages.
 
 ## Deliberate scope
 
-The Workshop is made for console players, so the bag is kept up to date by hand. It intentionally does not include save-file import, accounts, or a backend.
+The Workshop is made for console players, so the inventory is kept up to date by hand. It intentionally does not include save-file import, accounts, or a backend.
 
 ## Data
 
