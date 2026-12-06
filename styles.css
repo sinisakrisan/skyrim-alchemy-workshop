@@ -39,6 +39,7 @@ h2 { margin-bottom: 5px; font-size: 1.25rem; }
 .effect-chip { display: inline-block; border-radius: 5px; padding: 3px 7px; font-size: .75rem; line-height: 1.2; font-weight: 700; }
 .effect-chip.toxic { color: var(--toxic); background: var(--toxic-bg); border: 1px solid #507839; }
 .effect-chip.beneficial { color: var(--beneficial); background: var(--beneficial-bg); border: 1px solid #754354; }
+.effect-kind { display: inline-block; margin-right: 5px; font-size: .62rem; letter-spacing: .08em; opacity: .78; }
 .quantity-control { display: flex; align-items: center; gap: 8px; }
 .quantity-control input { width: 62px; border: 1px solid var(--border); border-radius: 8px; padding: 7px; background: #111811; color: var(--text); text-align: center; }
 .button { border: 0; border-radius: 9px; padding: 10px 14px; cursor: pointer; font-weight: 800; }

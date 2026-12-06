@@ -33,6 +33,7 @@ function loadInventory() {
 
 function saveInventory() { localStorage.setItem(STORAGE_KEY, JSON.stringify(inventory)); }
 function effectTone(effect) { return HARMFUL_EFFECTS.has(effect) ? 'toxic' : 'beneficial'; }
+function renderEffect(effect) { const tone = effectTone(effect); return `<span class="effect-chip ${tone}"><span class="effect-kind">${tone === 'toxic' ? 'TOXIC' : 'BENEFICIAL'}</span>${effect}</span>`; }
 
 function getRecipes() {
   const recipes = [];
@@ -55,7 +56,7 @@ function render() {
   inventorySummary.textContent = `${total} ingredient${total === 1 ? '' : 's'} available`;
   ingredientList.innerHTML = SORTED_INGREDIENTS.map((ingredient) => `
     <label class="ingredient-row">
-      <span><span class="ingredient-name">${ingredient.name}</span><span class="ingredient-effects">${ingredient.effects.map((effect) => `<span class="effect-chip ${effectTone(effect)}">${effect}</span>`).join('')}</span></span>
+      <span><span class="ingredient-name">${ingredient.name}</span><span class="ingredient-effects">${ingredient.effects.map(renderEffect).join('')}</span></span>
       <span class="quantity-control"><input type="number" min="0" step="1" value="${inventory[ingredient.id] || 0}" data-ingredient="${ingredient.id}" aria-label="${ingredient.name} quantity"></span>
     </label>`).join('');
 
@@ -64,7 +65,7 @@ function render() {
   recipeList.innerHTML = recipes.length ? recipes.map((recipe) => `
     <article class="recipe-card">
       <div class="recipe-topline"><span class="recipe-name">${recipe.effects.join(' + ')}</span><span class="recipe-count">${recipe.available} possible</span></div>
-      <p class="recipe-effects">Shared effects: ${recipe.effects.map((effect) => `<span class="effect-chip ${effectTone(effect)}">${effect}</span>`).join('')}</p>
+      <p class="recipe-effects">Shared effects: ${recipe.effects.map(renderEffect).join('')}</p>
       <div class="recipe-ingredients">${recipe.ingredients.map((id) => `<span class="ingredient-chip">${ingredientById.get(id).name}</span>`).join('')}</div>
       <div class="brew-controls">
         <label class="brew-quantity">Quantity <input type="number" min="1" max="${recipe.available}" value="1" data-quantity="${recipe.id}" aria-label="Quantity to brew"></label>
