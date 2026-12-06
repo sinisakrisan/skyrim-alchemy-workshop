@@ -49,7 +49,16 @@ h2 { margin-bottom: 5px; font-size: 1.25rem; }
 .button { border: 0; border-radius: 9px; padding: 10px 14px; cursor: pointer; font-weight: 800; }
 .button-primary { background: var(--accent); color: var(--accent-ink); }
 .button-secondary { background: transparent; color: var(--text); border: 1px solid var(--border); }
+.button-danger { background: #ff5364; color: #26090e; border: 1px solid #ff7b87; box-shadow: 0 0 0 2px #ff536433, 0 5px 18px #ff536422; }
+.button-danger:hover { background: #ff7180; }
 .button:disabled { cursor: not-allowed; opacity: .45; }
+.modal-backdrop { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 20px; background: #050806bb; backdrop-filter: blur(4px); }
+.modal-backdrop[hidden] { display: none; }
+.confirm-modal { width: min(460px, 100%); padding: 26px; border: 1px solid #a73e4a; border-radius: 16px; background: #1c1719; box-shadow: 0 24px 80px #000b; }
+.modal-kicker { margin-bottom: 8px; color: #ff7180; font-size: .72rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; }
+.confirm-modal h2 { margin-bottom: 8px; }
+.confirm-modal p:not(.modal-kicker) { color: var(--muted); line-height: 1.55; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
 .recipe-card { padding: 16px; }
 .recipe-topline { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .recipe-name { font-size: 1.05rem; font-weight: 800; }

@@ -83,6 +83,9 @@ const statusMessage = document.querySelector('#status-message');
 const undoButton = document.querySelector('#undo-brew');
 const ingredientSearch = document.querySelector('#ingredient-search');
 const sourceFilter = document.querySelector('#source-filter');
+const resetModal = document.querySelector('#reset-modal');
+const cancelReset = document.querySelector('#cancel-reset');
+const confirmReset = document.querySelector('#confirm-reset');
 
 function loadInventory() {
   try {
@@ -187,7 +190,7 @@ undoButton.addEventListener('click', () => {
   statusMessage.textContent = 'Last brew undone.';
 });
 
-document.querySelector('#reset-inventory').addEventListener('click', () => {
+function resetInventory() {
   inventory = Object.fromEntries(INGREDIENTS.map((item) => [item.id, item.quantity]));
   lastBrew = null;
   ingredientSearch.value = '';
@@ -195,7 +198,15 @@ document.querySelector('#reset-inventory').addEventListener('click', () => {
   saveInventory();
   render();
   statusMessage.textContent = 'Inventory reset.';
+}
+
+document.querySelector('#reset-inventory').addEventListener('click', () => {
+  resetModal.hidden = false;
+  confirmReset.focus();
 });
+cancelReset.addEventListener('click', () => { resetModal.hidden = true; });
+confirmReset.addEventListener('click', () => { resetInventory(); resetModal.hidden = true; });
+resetModal.addEventListener('click', (event) => { if (event.target === resetModal) resetModal.hidden = true; });
 
 ingredientSearch.addEventListener('input', render);
 sourceFilter.addEventListener('change', render);
