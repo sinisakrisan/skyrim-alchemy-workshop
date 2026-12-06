@@ -76,6 +76,7 @@ let inventory = loadInventory();
 let lastBrew = null;
 let recipeKind = 'all';
 let removeSideEffects = false;
+let recalculating = false;
 
 const ingredientList = document.querySelector('#ingredient-list');
 const recipeList = document.querySelector('#recipe-list');
@@ -85,6 +86,7 @@ const statusMessage = document.querySelector('#status-message');
 const undoButton = document.querySelector('#undo-brew');
 const ingredientSearch = document.querySelector('#ingredient-search');
 const sourceFilter = document.querySelector('#source-filter');
+const recalcBanner = document.querySelector('#recalc-banner');
 const resetModal = document.querySelector('#reset-modal');
 const cancelReset = document.querySelector('#cancel-reset');
 const confirmReset = document.querySelector('#confirm-reset');
@@ -159,16 +161,29 @@ function render() {
   undoButton.disabled = !lastBrew;
 }
 
+function setRecalculating(value) {
+  recalculating = value;
+  recalcBanner.hidden = !value;
+  recipeList.classList.toggle('is-recalculating', value);
+  document.querySelectorAll('.brew-button, #undo-brew').forEach((button) => { button.disabled = value || (button.id === 'undo-brew' && !lastBrew); });
+}
+
 function brew(recipeId, requestedQuantity = 1) {
+  if (recalculating) return;
   const recipe = getRecipes().find((item) => item.id === recipeId);
   if (!recipe) return;
   const quantity = Math.min(recipe.available, Math.max(1, Number.parseInt(requestedQuantity, 10) || 1));
-  const previous = { ...inventory };
-  recipe.ingredients.forEach((id) => { inventory[id] -= quantity; });
-  lastBrew = previous;
-  saveInventory();
-  render();
-  statusMessage.textContent = `Brewed ${quantity} × ${recipe.effects.join(' + ')}.`;
+  setRecalculating(true);
+  statusMessage.textContent = 'Recalculating recipes…';
+  window.setTimeout(() => {
+    const previous = { ...inventory };
+    recipe.ingredients.forEach((id) => { inventory[id] -= quantity; });
+    lastBrew = previous;
+    saveInventory();
+    render();
+    setRecalculating(false);
+    statusMessage.textContent = `Brewed ${quantity} × ${recipe.effects.join(' + ')}.`;
+  }, 280);
 }
 
 ingredientList.addEventListener('change', (event) => {
@@ -204,12 +219,17 @@ document.querySelector('#toggle-side-effects').addEventListener('click', (event)
 });
 
 undoButton.addEventListener('click', () => {
-  if (!lastBrew) return;
-  inventory = lastBrew;
-  lastBrew = null;
-  saveInventory();
-  render();
-  statusMessage.textContent = 'Last brew undone.';
+  if (!lastBrew || recalculating) return;
+  setRecalculating(true);
+  statusMessage.textContent = 'Recalculating recipes…';
+  window.setTimeout(() => {
+    inventory = lastBrew;
+    lastBrew = null;
+    saveInventory();
+    render();
+    setRecalculating(false);
+    statusMessage.textContent = 'Last brew undone.';
+  }, 280);
 });
 
 function resetInventory() {
