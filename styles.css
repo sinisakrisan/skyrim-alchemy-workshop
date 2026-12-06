@@ -45,6 +45,9 @@ h2 { margin-bottom: 5px; font-size: 1.25rem; }
 .recipe-effects { color: var(--muted); margin: 7px 0 13px; font-size: .88rem; }
 .recipe-ingredients { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 15px; }
 .ingredient-chip { border: 1px solid var(--border); border-radius: 99px; padding: 4px 8px; font-size: .78rem; color: var(--muted); }
+.brew-controls { display: flex; align-items: center; gap: 10px; }
+.brew-quantity { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: .8rem; }
+.brew-quantity input { width: 54px; border: 1px solid var(--border); border-radius: 8px; padding: 8px 5px; background: #111811; color: var(--text); text-align: center; }
 .empty-state { color: var(--muted); border: 1px dashed var(--border); border-radius: 12px; padding: 26px; text-align: center; }
 .footer { display: flex; justify-content: space-between; gap: 16px; color: var(--muted); font-size: .76rem; padding: 18px 2px; }
 #status-message { color: var(--accent); }

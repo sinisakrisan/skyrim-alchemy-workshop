@@ -33,12 +33,13 @@ function getRecipes() {
   const recipes = [];
   for (let first = 0; first < INGREDIENTS.length; first += 1) {
     for (let second = first + 1; second < INGREDIENTS.length; second += 1) {
-      const a = INGREDIENTS[first];
-      const b = INGREDIENTS[second];
-      const effects = a.effects.filter((effect) => b.effects.includes(effect));
-      if (!effects.length) continue;
-      const available = Math.min(inventory[a.id] || 0, inventory[b.id] || 0);
-      if (available > 0) recipes.push({ id: `${a.id}+${b.id}`, ingredients: [a.id, b.id], effects, available });
+      for (let third = second + 1; third < INGREDIENTS.length; third += 1) {
+        const ingredients = [INGREDIENTS[first], INGREDIENTS[second], INGREDIENTS[third]];
+        const effects = ingredients[0].effects.filter((effect) => ingredients.slice(1).every((ingredient) => ingredient.effects.includes(effect)));
+        if (!effects.length) continue;
+        const available = Math.min(...ingredients.map((ingredient) => inventory[ingredient.id] || 0));
+        if (available > 0) recipes.push({ id: ingredients.map((ingredient) => ingredient.id).join('|'), ingredients: ingredients.map((ingredient) => ingredient.id), effects, available });
+      }
     }
   }
   return recipes.sort((a, b) => b.effects.length - a.effects.length || b.available - a.available);
@@ -60,20 +61,24 @@ function render() {
       <div class="recipe-topline"><span class="recipe-name">${recipe.effects.join(' + ')}</span><span class="recipe-count">${recipe.available} possible</span></div>
       <p class="recipe-effects">Shared effects: ${recipe.effects.join(', ')}</p>
       <div class="recipe-ingredients">${recipe.ingredients.map((id) => `<span class="ingredient-chip">${ingredientById.get(id).name}</span>`).join('')}</div>
-      <button class="button button-primary brew-button" type="button" data-recipe="${recipe.id}">Brew one</button>
+      <div class="brew-controls">
+        <label class="brew-quantity">Quantity <input type="number" min="1" max="${recipe.available}" value="1" data-quantity="${recipe.id}" aria-label="Quantity to brew"></label>
+        <button class="button button-primary brew-button" type="button" data-recipe="${recipe.id}">Brew</button>
+      </div>
     </article>`).join('') : '<div class="empty-state">Add at least two compatible ingredients to discover a recipe.</div>';
   undoButton.disabled = !lastBrew;
 }
 
-function brew(recipeId) {
+function brew(recipeId, requestedQuantity = 1) {
   const recipe = getRecipes().find((item) => item.id === recipeId);
   if (!recipe) return;
+  const quantity = Math.min(recipe.available, Math.max(1, Number.parseInt(requestedQuantity, 10) || 1));
   const previous = { ...inventory };
-  recipe.ingredients.forEach((id) => { inventory[id] -= 1; });
+  recipe.ingredients.forEach((id) => { inventory[id] -= quantity; });
   lastBrew = previous;
   saveInventory();
   render();
-  statusMessage.textContent = `Brewed ${recipe.effects.join(' + ')}.`;
+  statusMessage.textContent = `Brewed ${quantity} × ${recipe.effects.join(' + ')}.`;
 }
 
 ingredientList.addEventListener('change', (event) => {
@@ -88,7 +93,10 @@ ingredientList.addEventListener('change', (event) => {
 
 recipeList.addEventListener('click', (event) => {
   const button = event.target.closest('[data-recipe]');
-  if (button) brew(button.dataset.recipe);
+  if (button) {
+    const quantityInput = recipeList.querySelector(`[data-quantity="${button.dataset.recipe}"]`);
+    brew(button.dataset.recipe, quantityInput?.value);
+  }
 });
 
 undoButton.addEventListener('click', () => {
