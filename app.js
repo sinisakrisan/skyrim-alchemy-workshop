@@ -2,6 +2,7 @@ import { INGREDIENTS } from './ingredient-data.js';
 
 const STORAGE_KEY = 'skyrim-alchemy-workshop-inventory';
 const ingredientById = new Map(INGREDIENTS.map((ingredient) => [ingredient.id, ingredient]));
+const SORTED_INGREDIENTS = [...INGREDIENTS].sort((a, b) => a.name.localeCompare(b.name));
 let inventory = loadInventory();
 let lastBrew = null;
 
@@ -45,7 +46,7 @@ function getRecipes() {
 function render() {
   const total = Object.values(inventory).reduce((sum, value) => sum + value, 0);
   inventorySummary.textContent = `${total} ingredient${total === 1 ? '' : 's'} available`;
-  ingredientList.innerHTML = INGREDIENTS.map((ingredient) => `
+  ingredientList.innerHTML = SORTED_INGREDIENTS.map((ingredient) => `
     <label class="ingredient-row">
       <span><span class="ingredient-name">${ingredient.name}</span><span class="ingredient-effects">${ingredient.effects.join(' · ')}</span></span>
       <span class="quantity-control"><input type="number" min="0" step="1" value="${inventory[ingredient.id] || 0}" data-ingredient="${ingredient.id}" aria-label="${ingredient.name} quantity"></span>
