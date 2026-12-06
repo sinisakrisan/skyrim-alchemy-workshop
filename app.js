@@ -190,6 +190,8 @@ undoButton.addEventListener('click', () => {
 document.querySelector('#reset-inventory').addEventListener('click', () => {
   inventory = Object.fromEntries(INGREDIENTS.map((item) => [item.id, item.quantity]));
   lastBrew = null;
+  ingredientSearch.value = '';
+  sourceFilter.value = 'all';
   saveInventory();
   render();
   statusMessage.textContent = 'Inventory reset.';
