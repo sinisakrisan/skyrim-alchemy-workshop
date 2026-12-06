@@ -15,7 +15,11 @@ const undoButton = document.querySelector('#undo-brew');
 function loadInventory() {
   try {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (stored && typeof stored === 'object') return { ...Object.fromEntries(INGREDIENTS.map((item) => [item.id, 0])), ...stored };
+    if (stored && typeof stored === 'object') {
+      const defaults = Object.fromEntries(INGREDIENTS.map((item) => [item.id, item.quantity]));
+      const known = Object.fromEntries(Object.entries(stored).filter(([id, value]) => ingredientById.has(id) && Number.isFinite(Number(value))).map(([id, value]) => [id, Math.max(0, Number.parseInt(value, 10) || 0)]));
+      return { ...defaults, ...known };
+    }
   } catch { /* Use defaults when storage is unavailable or corrupt. */ }
   return Object.fromEntries(INGREDIENTS.map((item) => [item.id, item.quantity]));
 }
