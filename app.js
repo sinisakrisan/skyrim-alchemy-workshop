@@ -3,6 +3,12 @@ const INGREDIENTS = window.INGREDIENTS;
 const STORAGE_KEY = 'skyrim-alchemy-workshop-inventory';
 const ingredientById = new Map(INGREDIENTS.map((ingredient) => [ingredient.id, ingredient]));
 const SORTED_INGREDIENTS = [...INGREDIENTS].sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
+const HARMFUL_EFFECTS = new Set([
+  'Damage Health', 'Damage Magicka', 'Damage Stamina', 'Damage Magicka Regen', 'Damage Stamina Regen',
+  'Ravage Health', 'Ravage Magicka', 'Ravage Stamina', 'Lingering Damage Health', 'Lingering Damage Magicka',
+  'Lingering Damage Stamina', 'Weakness to Fire', 'Weakness to Frost', 'Weakness to Magic',
+  'Weakness to Poison', 'Weakness to Shock', 'Slow', 'Fear', 'Frenzy', 'Paralysis'
+]);
 let inventory = loadInventory();
 let lastBrew = null;
 
@@ -26,6 +32,7 @@ function loadInventory() {
 }
 
 function saveInventory() { localStorage.setItem(STORAGE_KEY, JSON.stringify(inventory)); }
+function effectTone(effect) { return HARMFUL_EFFECTS.has(effect) ? 'toxic' : 'beneficial'; }
 
 function getRecipes() {
   const recipes = [];
@@ -48,7 +55,7 @@ function render() {
   inventorySummary.textContent = `${total} ingredient${total === 1 ? '' : 's'} available`;
   ingredientList.innerHTML = SORTED_INGREDIENTS.map((ingredient) => `
     <label class="ingredient-row">
-      <span><span class="ingredient-name">${ingredient.name}</span><span class="ingredient-effects">${ingredient.effects.join(' · ')}</span></span>
+      <span><span class="ingredient-name">${ingredient.name}</span><span class="ingredient-effects">${ingredient.effects.map((effect) => `<span class="effect-chip ${effectTone(effect)}">${effect}</span>`).join('')}</span></span>
       <span class="quantity-control"><input type="number" min="0" step="1" value="${inventory[ingredient.id] || 0}" data-ingredient="${ingredient.id}" aria-label="${ingredient.name} quantity"></span>
     </label>`).join('');
 
@@ -57,7 +64,7 @@ function render() {
   recipeList.innerHTML = recipes.length ? recipes.map((recipe) => `
     <article class="recipe-card">
       <div class="recipe-topline"><span class="recipe-name">${recipe.effects.join(' + ')}</span><span class="recipe-count">${recipe.available} possible</span></div>
-      <p class="recipe-effects">Shared effects: ${recipe.effects.join(', ')}</p>
+      <p class="recipe-effects">Shared effects: ${recipe.effects.map((effect) => `<span class="effect-chip ${effectTone(effect)}">${effect}</span>`).join('')}</p>
       <div class="recipe-ingredients">${recipe.ingredients.map((id) => `<span class="ingredient-chip">${ingredientById.get(id).name}</span>`).join('')}</div>
       <div class="brew-controls">
         <label class="brew-quantity">Quantity <input type="number" min="1" max="${recipe.available}" value="1" data-quantity="${recipe.id}" aria-label="Quantity to brew"></label>
