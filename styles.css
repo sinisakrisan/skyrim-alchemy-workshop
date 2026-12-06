@@ -173,7 +173,16 @@ h1 { margin: 0; font-family: var(--font-display); font-size: 1.15rem; font-weigh
 
 /* Disclosure toggle: a label and a chevron that turns over when open. */
 .disclosure { display: inline-flex; flex: none; align-items: center; gap: 6px; height: 28px; padding: 0 8px 0 10px; cursor: pointer; color: var(--muted); font-weight: 600; font-size: .8rem; background: transparent; border: 1px solid var(--border-strong); border-radius: var(--radius); }
-.alchemist-heading:hover .disclosure, .disclosure:focus-visible { color: var(--text); background: var(--raised); }
+/* The whole header opens the panel, so hovering it lights the toggle, except while the
+   pointer is on the Reset button, which has its own hover. */
+.alchemist-heading:hover:not(:has(.reset-button:hover)) .disclosure, .disclosure:focus-visible { color: var(--text); background: var(--raised); }
+
+/* Reset: a quiet borderless text button that only turns harmful-red on hover, so it reads
+   as secondary to the toggle and as a clearing action. */
+.reset-button { display: inline-flex; flex: none; align-items: center; gap: 5px; height: 28px; padding: 0 8px; cursor: pointer; color: var(--muted); font-weight: 600; font-size: .8rem; background: transparent; border: 1px solid transparent; border-radius: var(--radius); }
+.reset-button:hover { color: var(--harmful); background: var(--harmful-bg); }
+.reset-button:focus-visible { color: var(--harmful); outline: 1px solid var(--harmful-line); outline-offset: 1px; }
+.reset-icon { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 .disclosure:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
 .chevron { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
 .disclosure[aria-expanded="true"] .chevron { transform: rotate(180deg); }
@@ -187,8 +196,10 @@ h1 { margin: 0; font-family: var(--font-display); font-size: 1.15rem; font-weigh
 .alchemist-groups { display: grid; grid-template-columns: minmax(200px, 1.15fr) minmax(190px, 1fr) minmax(240px, 1.3fr) minmax(210px, 1fr); border-top: 1px solid var(--border); }
 .setting-group { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 12px 14px 14px; }
 .setting-group + .setting-group { border-left: 1px solid var(--border); }
-.group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-height: 22px; }
-.group-label { margin: 0; color: var(--muted); font-family: var(--font-label); font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+/* Every group head is the same height with its label and value centred on one line, so the
+   labels line up across groups whether or not a group shows a value. */
+.group-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 24px; }
+.group-label { margin: 0; color: var(--muted); font-family: var(--font-label); font-size: .68rem; font-weight: 700; line-height: 1; letter-spacing: .08em; text-transform: uppercase; }
 .group-value { color: var(--accent); font-size: 1.15rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
 .group-hint { margin: 0; color: var(--muted); font-size: .75rem; }
 
@@ -253,7 +264,7 @@ h1 { margin: 0; font-family: var(--font-display); font-size: 1.15rem; font-weigh
 @media (max-width: 620px) {
   .alchemist-heading { flex-wrap: wrap; }
   .alchemist-summary { order: 3; flex-basis: 100%; }
-  .disclosure { margin-left: auto; }
+  .reset-button { margin-left: auto; }
   .alchemist-groups { grid-template-columns: 1fr; }
   .setting-group + .setting-group { border-left: 0; border-top: 1px solid var(--border); }
 }
@@ -441,10 +452,22 @@ h2 { margin: 0; font-family: var(--font-label); font-size: .72rem; font-weight: 
 .recipe-pagination[hidden] { display: none; }
 .empty-state { padding: 20px; color: var(--muted); text-align: center; border: 1px dashed var(--border-strong); border-radius: var(--radius); }
 
-.footer { display: flex; justify-content: space-between; gap: 12px; padding: 10px 2px 0; color: var(--muted); font-size: .72rem; }
-#status-message { color: var(--accent); }
+.footer { margin-top: 18px; padding: 18px 2px 0; border-top: 1px solid var(--border-strong); color: var(--muted); font-size: .82rem; line-height: 1.6; }
+.footer-credits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.footer h2 { margin-bottom: 8px; color: var(--text); }
+.footer p { margin: 0 0 8px; }
+#status-message { position: fixed; top: max(16px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 20; width: max-content; max-width: calc(100vw - 32px); padding: 12px 20px; border: 1px solid var(--accent); border-radius: var(--radius); background: var(--raised); color: var(--text); box-shadow: var(--shadow-modal); font-size: 1rem; font-weight: 600; text-align: center; pointer-events: none; }
+#status-message:empty { display: none; }
 
 /* modal */
+.save-import-dialog { width: min(540px, calc(100% - 24px)); max-height: calc(100vh - 40px); overflow-y: auto; padding: 20px; color: var(--text); background: var(--raised); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-modal); }
+.save-import-dialog::backdrop { background: var(--backdrop); }
+.save-import-dialog h2 { margin-bottom: 12px; color: var(--text); }
+.save-import-dialog p { line-height: 1.6; }
+.import-error { color: var(--harmful); overflow-wrap: anywhere; }
+#save-import-preview { display: grid; gap: 4px; max-height: 260px; overflow-y: auto; margin: 12px 0; padding: 0; list-style: none; }
+#save-import-preview li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 8px; border-bottom: 1px solid var(--border); }
+.inventory-panel .heading-actions { flex-wrap: wrap; justify-content: flex-end; }
 .modal-backdrop { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 16px; background: var(--backdrop); }
 .modal-backdrop[hidden] { display: none; }
 .confirm-modal { width: min(380px, 100%); padding: 16px; background: var(--raised); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-modal); }
@@ -456,6 +479,6 @@ h2 { margin: 0; font-family: var(--font-label); font-size: .72rem; font-weight: 
 @media (max-width: 900px) {
   .workbench { grid-template-columns: 1fr; }
   .inventory-panel { position: static; max-height: 60vh; }
-  .footer { flex-direction: column; gap: 4px; }
+  .footer-credits { grid-template-columns: 1fr; gap: 16px; }
   .hero { flex-direction: column; gap: 2px; }
 }

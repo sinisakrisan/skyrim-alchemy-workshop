@@ -17,14 +17,14 @@
         if (['toxic', 'nordic', 'apothecary'].includes(theme)) document.documentElement.dataset.theme = theme;
       } catch { /* Storage blocked: keep the default theme. */ }
     </script>
-    <link rel="stylesheet" href="styles.css?v=16" />
+    <link rel="stylesheet" href="styles.css?v=18" />
   </head>
   <body>
     <main class="shell">
       <header class="hero">
         <div class="hero-title">
           <h1>Skyrim Alchemy Workshop</h1>
-          <p class="eyebrow">Potion &amp; poison recipes from the ingredients you have</p>
+          <p class="eyebrow">Turn your ingredients into your next advantage.</p>
         </div>
         <nav class="hero-actions" aria-label="Views">
           <div class="tabs" role="tablist">
@@ -44,6 +44,10 @@
         <div class="alchemist-heading" id="alchemist-heading">
           <h2>My alchemist</h2>
           <span class="alchemist-summary" id="alchemist-summary"></span>
+          <button class="reset-button" id="reset-alchemist" type="button" title="Clear gear bonuses and perks, and return Alchemy skill to 15">
+            <svg class="reset-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.55" /><path d="M3 2.5v3h3" /></svg>
+            Reset
+          </button>
           <button class="disclosure" id="toggle-alchemist" type="button" aria-expanded="false" aria-controls="alchemist-body">
             <span class="disclosure-label">Edit</span>
             <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
@@ -67,7 +71,7 @@
               <span class="group-value" id="alchemist-bonus"></span>
             </div>
             <div class="rank-picker" id="set-alchemist" role="radiogroup" aria-labelledby="rank-label">
-              <label title="No Alchemist perk"><input type="radio" name="alchemist-rank" value="0" /><span>0</span></label>
+              <label title="No Alchemist perk"><input type="radio" name="alchemist-rank" value="0" aria-label="No Alchemist perk" /><span aria-hidden="true">—</span></label>
               <label title="Rank 1 · +20% · any skill"><input type="radio" name="alchemist-rank" value="1" /><span>1</span></label>
               <label title="Rank 2 · +40% · needs Alchemy 20"><input type="radio" name="alchemist-rank" value="2" /><span>2</span></label>
               <label title="Rank 3 · +60% · needs Alchemy 40"><input type="radio" name="alchemist-rank" value="3" /><span>3</span></label>
@@ -111,6 +115,8 @@
               <p class="muted" id="inventory-summary"></p>
             </div>
             <div class="heading-actions">
+              <button class="button button-secondary" id="import-save" type="button">Import save</button>
+              <input id="save-file" type="file" accept=".ess" hidden />
               <button class="button button-danger" id="reset-inventory" type="button">Clear inventory</button>
             </div>
           </div>
@@ -197,9 +203,23 @@
       </section>
 
       <footer class="footer">
-        <span>Strength and value follow the game's formulas with your skill and perks. Each potion uses one of each ingredient; an effect takes its strength from the ingredient where it is strongest, and the strongest effect decides whether you get a potion or a poison. Effect data from <a href="https://en.uesp.net/wiki/Skyrim:Alchemy_Effects" target="_blank" rel="noopener">UESP</a>. Unofficial fan-made tool.</span>
-        <span id="status-message" role="status"></span>
+        <div class="footer-credits">
+          <section aria-labelledby="footer-inspiration">
+            <h2 id="footer-inspiration">Inspiration</h2>
+            <p>Inspired by <a href="https://gnomcgi.github.io/alchemy-table/" target="_blank" rel="noopener">GnomCGI’s Alchemy Table</a>. This is an independently developed tool, not a fork or re-skin of its source code. The GnomCGI theme is a tribute to the original tool.</p>
+          </section>
+          <section aria-labelledby="footer-fan-project">
+            <h2 id="footer-fan-project">A fan project</h2>
+            <p>Created by a Skyrim fan. Not affiliated with, endorsed by, or sponsored by Bethesda Softworks or ZeniMax Media. Skyrim’s ingredient names, effects, perks, skills and other game content originate with Bethesda/ZeniMax. All related rights and trademarks belong to their respective owners.</p>
+          </section>
+          <section aria-labelledby="footer-license">
+            <h2 id="footer-license">Open source &amp; data</h2>
+            <p>The original code is licensed under <a href="LICENSE">GPL v3 or later</a>. Use, modify and share it under those terms. <a href="https://github.com/sinisakrisan/skyrim-alchemy-workshop" target="_blank" rel="noopener">Source code</a>.</p>
+            <p>Alchemy data and formulas sourced from <a href="https://en.uesp.net/wiki/Skyrim:Alchemy_Effects" target="_blank" rel="noopener">UESP contributors</a>. Third-party content retains its own rights and licenses. <a href="THIRD_PARTY_NOTICES.md">Attribution and license details</a>.</p>
+          </section>
+        </div>
       </footer>
+      <div id="status-message" role="status" aria-live="polite" aria-atomic="true"></div>
     </main>
 
     <dialog class="help-dialog" id="help" aria-labelledby="help-title">
@@ -217,6 +237,7 @@
       <h3>4. Brew what I need</h3>
       <p>Pick up to three effects. You'll see which ingredients carry each one and the best combinations, with recipes you can brew right now first. Ingredients you don't have are dimmed. <b>No stronger extra effects</b> hides recipes where an effect you didn't ask for is the strongest one, since that effect would name the potion and could turn it into a poison.</p>
       <h3>Good to know</h3>
+      <p>Strength and value use your skill and perks. Each potion consumes one of each ingredient. An effect uses the strongest contributing ingredient, and the strongest effect determines whether the result is a potion or poison.</p>
       <ul>
         <li>The strongest effect decides whether you get a potion or a poison. A harmful effect in a potion (or a beneficial one in a poison) is a side effect. The Purity filter shows only recipes without side effects.</li>
         <li>Numbers can differ from the game by 1 because of rounding.</li>
@@ -227,7 +248,21 @@
     <script src="ingredient-data-global.js?v=1"></script>
     <script src="ingredient-data-source.js?v=1"></script>
     <script src="alchemy-effects.js?v=1"></script>
+    <script src="save-formids.js?v=1"></script>
+    <script src="save-import.js?v=1"></script>
     <script src="app.js?v=16" defer></script>
+    <dialog class="save-import-dialog" id="save-import-dialog" aria-labelledby="save-import-title">
+      <h2 id="save-import-title">Import inventory from a save</h2>
+      <p id="save-import-summary" role="status"></p>
+      <p class="import-error" id="save-import-error" role="alert" hidden></p>
+      <p id="save-import-warning" hidden></p>
+      <ul id="save-import-preview" aria-label="Ingredients to import"></ul>
+      <p class="muted">Experimental PC Special/Anniversary Edition import. The file is read locally in your browser. Import replaces ingredient counts and clears brew undo history. Your alchemist settings are kept.</p>
+      <div class="modal-actions">
+        <button class="button button-secondary" id="cancel-import" type="button">Cancel</button>
+        <button class="button button-primary" id="confirm-import" type="button" disabled>Replace inventory</button>
+      </div>
+    </dialog>
     <div class="modal-backdrop" id="reset-modal" hidden>
       <section class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="reset-title" aria-describedby="reset-description">
         <p class="modal-kicker">Destructive action</p>

@@ -16,12 +16,25 @@ The Workshop answers a practical question: **what can I brew with what I still h
 - **Brew what I need:** pick up to three effects to see which ingredients carry them and the best combinations, with recipes you can brew right now first.
 - Brew a chosen quantity; ingredients are deducted and recipes recalculated live. Undo up to the last 20 brews during your visit, including after manual inventory edits. Clearing the inventory clears brew history.
 - Persistent inventory, settings and view saved in the browser.
+- Experimental PC save import with a local preview before replacing inventory. Supports SE/AE saves, official DLC and bundled Anniversary content, and reviewed unrelated plugins. Alchemy/perk overhauls are rejected and unreviewed plugins require compatibility review.
 - Plain-language tooltips for every alchemy effect and a "How to use" guide.
 - Responsive static site hosted on GitHub Pages.
 
 ## Deliberate scope
 
-The Workshop is made for console players, so the inventory is kept up to date by hand. It intentionally does not include save-file import, accounts, or a backend.
+The Workshop supports manual inventory tracking for console players. The save-import prototype additionally reads PC Special/Anniversary Edition `.ess` saves locally in the browser. It imports ingredient counts only. Accounts and a backend are outside the scope.
+
+### Save-import prototype
+
+Use **Import save** in the inventory panel, choose a PC `.ess` file, review the ingredient counts and select **Replace inventory**. Cancel leaves current counts intact. Import replaces ingredient counts and clears brew undo history. Alchemist settings are kept. The source save is read-only and is not uploaded.
+
+The parser supports SE/AE save format 12, uncompressed, zlib and LZ4 bodies. It rejects unsupported structures instead of searching arbitrary bytes for ingredient-looking patterns. Oldrim/Legendary Edition and console save containers are unsupported.
+
+Plugin compatibility uses exact official-content filenames, a small reviewed unrelated-plugin allowlist (currently SkyUI), and known alchemy/perk-overhaul names. Unknown plugins stop import for review. This is a compatibility gate, not an examination of installed `.esp`/`.esm` contents. Renamed, locally edited, or previously removed mods cannot be ruled out from the save's plugin list alone. Ordinary world, visual and interface mods can be reviewed without changing this workshop's alchemy rules.
+
+Aloe Vera Leaves from `_ResourcePack.esl` is outside the workshop's existing ingredient list and is explicitly reported as excluded. No ingredients, recipes or perk rules are added by importing a save.
+
+Run the regression checks with `node tools/test-save-import.cjs`. Public real-save fixture provenance, verification and optional test instructions are in [SAVE_IMPORT_TESTING.md](SAVE_IMPORT_TESTING.md).
 
 ## Data
 
@@ -48,3 +61,15 @@ Open `index.html` directly in a modern browser, or serve the folder with any sta
 ## Deployment
 
 The public site is deployed from the `main` branch with GitHub Pages. Pushing a commit to `main` triggers the deployment automatically.
+
+## Credits and license
+
+Inspired by [GnomCGI’s Alchemy Table](https://gnomcgi.github.io/alchemy-table/). Skyrim Alchemy Workshop is independently developed, not a fork or re-skin of that tool’s source code. The GnomCGI theme pays tribute to the original tool.
+
+Created by a Skyrim fan. This project is not affiliated with, endorsed by, or sponsored by Bethesda Softworks or ZeniMax Media. Ingredient names, effects, perks, skills and other Skyrim game content originate with Bethesda/ZeniMax. Related rights and trademarks belong to their respective owners.
+
+Copyright (C) 2026 Skyrim Alchemy Workshop contributors.
+
+The original source code is free software under the GNU General Public License, version 3 or (at your option) any later version, SPDX identifier `GPL-3.0-or-later`. You may use, modify and redistribute it under those terms. Distributed versions must comply with the GPL, including its applicable source availability and license requirements. This software comes without any warranty. See [LICENSE](LICENSE) for the full terms.
+
+The code license does not grant rights to third-party game content or override source-specific licenses. UESP-derived material is attributed separately in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -279,6 +279,12 @@ const ingredientList = $('#ingredient-list');
 const recipeList = $('#recipe-list');
 const findList = $('#find-list');
 const statusMessage = $('#status-message');
+let statusTimeout;
+function showStatus(message) {
+  clearTimeout(statusTimeout);
+  statusMessage.textContent = message;
+  statusTimeout = setTimeout(() => { statusMessage.textContent = ''; }, 6000);
+}
 const undoButton = $('#undo-brew');
 const ingredientSearch = $('#ingredient-search');
 const sourceFilter = $('#source-filter');
@@ -646,6 +652,18 @@ function setAlchemistOpen(open) {
 $('#alchemist-heading').addEventListener('click', () => {
   setAlchemistOpen($('#toggle-alchemist').getAttribute('aria-expanded') !== 'true');
 });
+$('#reset-alchemist').addEventListener('click', (event) => {
+  event.stopPropagation();
+  applySettings({
+    skill: 15,
+    alchemist: 0,
+    physician: false,
+    benefactor: false,
+    poisoner: false,
+    gear: Object.fromEntries(GEAR_SLOTS.map((slot) => [slot, 0])),
+  });
+  showStatus('Alchemist reset. Alchemy skill is 15, perks and gear bonuses cleared.');
+});
 
 function alchemistSummary() {
   const chip = (label, value) => `<span class="summary-chip">${label}${value == null ? '' : ` <b>${value}</b>`}</span>`;
@@ -729,7 +747,7 @@ function setIngredientQuantity(id, value, refocus) {
   ingredientList.scrollTop = scroll;
   if (refocus) ingredientList.querySelector(refocus.replace('{id}', CSS.escape(id)))?.focus();
   scheduleRender();
-  statusMessage.textContent = 'Inventory updated.';
+  showStatus('Inventory updated.');
 }
 
 ingredientList.addEventListener('change', (event) => {
@@ -821,12 +839,12 @@ function brew(recipeId, requestedQuantity = 1) {
   if (!recipe) return;
   const requested = Math.max(1, Number.parseInt(requestedQuantity, 10) || 1);
   setRecalculating(true);
-  statusMessage.textContent = 'Recalculating recipes…';
+  showStatus('Recalculating recipes…');
   window.setTimeout(() => {
     const quantity = Math.min(requested, batches(recipe));
     if (quantity < 1) {
       setRecalculating(false);
-      statusMessage.textContent = 'This recipe is no longer brewable.';
+      showStatus('This recipe is no longer brewable.');
       return;
     }
     recipe.ids.forEach((id) => { inventory[id] -= quantity; });
@@ -836,7 +854,7 @@ function brew(recipeId, requestedQuantity = 1) {
     saveInventory();
     render();
     setRecalculating(false);
-    statusMessage.textContent = `Brewed ${quantity} × ${recipe.poison ? 'Poison' : 'Potion'} of ${recipe.main}.`;
+    showStatus(`Brewed ${quantity} × ${recipe.poison ? 'Poison' : 'Potion'} of ${recipe.main}.`);
   }, 280);
 }
 
@@ -864,7 +882,7 @@ function undoBrew() {
   if (!brewHistory.length || recalculating) return;
   const previous = brewHistory[brewHistory.length - 1];
   setRecalculating(true);
-  statusMessage.textContent = 'Recalculating recipes…';
+  showStatus('Recalculating recipes…');
   window.setTimeout(() => {
     if (brewHistory[brewHistory.length - 1] !== previous) {
       setRecalculating(false);
@@ -876,7 +894,7 @@ function undoBrew() {
     saveInventory();
     render();
     setRecalculating(false);
-    statusMessage.textContent = `Last brew undone. ${brewHistory.length} ${brewHistory.length === 1 ? 'brew' : 'brews'} left to undo.`;
+    showStatus(`Last brew undone. ${brewHistory.length} ${brewHistory.length === 1 ? 'brew' : 'brews'} left to undo.`);
   }, 280);
 }
 undoButton.addEventListener('click', undoBrew);
@@ -891,7 +909,7 @@ function resetInventory() {
   sourceFilter.value = 'all';
   saveInventory();
   render();
-  statusMessage.textContent = 'Inventory cleared.';
+  showStatus('Inventory cleared.');
 }
 $('#reset-inventory').addEventListener('click', () => {
   resetModal.hidden = false;
@@ -900,6 +918,88 @@ $('#reset-inventory').addEventListener('click', () => {
 $('#cancel-reset').addEventListener('click', () => { resetModal.hidden = true; });
 $('#confirm-reset').addEventListener('click', () => { resetInventory(); resetModal.hidden = true; });
 resetModal.addEventListener('click', (event) => { if (event.target === resetModal) resetModal.hidden = true; });
+
+/* ---------- save import ---------- */
+
+const importDialog = $('#save-import-dialog');
+const saveFileInput = $('#save-file');
+const importButton = $('#import-save');
+const confirmImport = $('#confirm-import');
+let pendingImport = null;
+let importVersion = 0;
+
+importButton.addEventListener('click', () => {
+  if (!recalculating) saveFileInput.click();
+});
+saveFileInput.addEventListener('change', async () => {
+  const file = saveFileInput.files[0];
+  saveFileInput.value = '';
+  if (!file || recalculating) return;
+  pendingImport = null;
+  confirmImport.disabled = true;
+  importButton.disabled = true;
+  $('#save-import-error').hidden = true;
+  $('#save-import-warning').hidden = true;
+  $('#save-import-preview').replaceChildren();
+  $('#save-import-summary').textContent = 'Reading save and checking plugin compatibility…';
+  importDialog.showModal();
+  importVersion += 1;
+  const version = importVersion;
+  const inventoryBeforeImport = inventoryVersion;
+  try {
+    if (!/\.ess$/i.test(file.name)) throw new Error('Choose a Skyrim PC .ess save file.');
+    if (file.size > 128 * 1024 * 1024) throw new Error('Choose a save smaller than 128 MB.');
+    const result = await window.SkyrimSaveImport.parse(await file.arrayBuffer());
+    if (version !== importVersion || !importDialog.open) return;
+    const ingredients = SORTED_INGREDIENTS.filter(ingredient => result.inventory[ingredient.id] > 0);
+    const total = Object.values(result.inventory).reduce((sum, quantity) => sum + quantity, 0);
+    $('#save-import-summary').textContent = `${result.name}, level ${result.level} · ${ingredients.length} ingredient types · ${total} items`;
+    $('#save-import-preview').replaceChildren(...ingredients.map(ingredient => {
+      const row = document.createElement('li');
+      const quantity = document.createElement('strong');
+      quantity.textContent = result.inventory[ingredient.id];
+      row.append(document.createTextNode(ingredient.name), quantity);
+      return row;
+    }));
+    if (result.skippedIngredients.length) {
+      $('#save-import-warning').textContent = `Outside the workshop’s ingredient list and excluded from import: ${result.skippedIngredients.join(', ')}.`;
+      $('#save-import-warning').hidden = false;
+    }
+    if (!ingredients.length) {
+      $('#save-import-warning').textContent = 'This save contains no recognized ingredients. Replacing your inventory will clear all ingredient counts.';
+      $('#save-import-warning').hidden = false;
+    }
+    pendingImport = { inventory: result.inventory, version: inventoryBeforeImport };
+    confirmImport.disabled = false;
+  } catch (error) {
+    if (version !== importVersion || !importDialog.open) return;
+    $('#save-import-summary').textContent = 'Import could not be completed.';
+    $('#save-import-error').textContent = error.message;
+    $('#save-import-error').hidden = false;
+  } finally { importButton.disabled = false; }
+});
+importDialog.addEventListener('close', () => {
+  importVersion += 1;
+  pendingImport = null;
+  confirmImport.disabled = true;
+});
+$('#cancel-import').addEventListener('click', () => importDialog.close());
+confirmImport.addEventListener('click', () => {
+  if (!pendingImport || recalculating) return;
+  if (inventoryVersion !== pendingImport.version) {
+    $('#save-import-error').textContent = 'Inventory changed while reading the save. Close this preview and import the file again.';
+    $('#save-import-error').hidden = false;
+    confirmImport.disabled = true;
+    return;
+  }
+  inventory = pendingImport.inventory;
+  inventoryVersion += 1;
+  brewHistory.length = 0;
+  saveInventory();
+  render();
+  importDialog.close();
+  showStatus('Save inventory imported.');
+});
 
 /* ---------- help ---------- */
 
